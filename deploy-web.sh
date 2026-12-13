@@ -27,6 +27,7 @@ fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 cp "$HERE/web/index.html" "$HERE/web/privacy.html" "$HERE/web/styles.css" "$HERE/web/engine.js" "$HERE/web/app.js" "$WORK/"
+cp -R "$HERE/web/fonts" "$WORK/fonts"
 touch "$WORK/.nojekyll"
 
 cd "$WORK"

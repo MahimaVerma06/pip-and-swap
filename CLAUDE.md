@@ -87,7 +87,9 @@ ios/PipAndSwap/
   UI/      AuthViews, HomeViews, GameView, Mascot, Theme
   Kids/    KidsViews.swift, Speaker.swift
 web/
-  index.html, styles.css                   page shell and look (fonts from Google Fonts)
+  index.html, styles.css                   page shell and look
+  fonts/                                   Nunito and Lilita One (woff2, latin + latin-ext) with
+                                           their OFL licence texts; served from the site itself
   privacy.html                             privacy policy; must be updated before any change
                                            to what data the game stores or sends
   engine.js                                rules, bots, Fruit Swap; port of the Kotlin engine,
@@ -129,7 +131,8 @@ native apps (wording, practice round, coins); see To do.
     `gh-pages`. `git push` does not update the site; run `./deploy-web.sh` after any change
     to `web/`.
   - Private Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
-    (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the five `web/` files after changes).
+    (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the changed `web/` files, fonts
+    included, after changes).
   - After a web change, update both, or the two copies drift.
 - All v0.1 native code is written for both platforms. **Neither native app has ever been compiled.**
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
@@ -184,6 +187,7 @@ native apps (wording, practice round, coins); see To do.
 - [x] Web: privacy policy page `web/privacy.html` (2026-12-13), linked from welcome, sign in,
       sign up and profile; live at https://mahimaverma06.github.io/pip-and-swap/privacy.html
 - [x] `LICENSE` added and pushed (2026-12-13): MIT for code, brand reserved
+- [x] Web: fonts hosted on the site itself (2026-12-13); no request leaves for Google Fonts
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
@@ -204,8 +208,6 @@ native apps (wording, practice round, coins); see To do.
 - [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
 - [ ] Privacy policy: legal review, and a contact email (today the only contact is the public
       GitHub issues page; the user's email was deliberately not published)
-- [ ] Optional: serve the fonts from the site itself instead of Google Fonts, so no visitor
-      data reaches Google (matters most for Kids Zone)
 - [ ] Optional: installable PWA (manifest, offline cache)
 
 ### First build of the native apps (blocked until Xcode and Android Studio are installed)
@@ -274,7 +276,8 @@ native apps (wording, practice round, coins); see To do.
 - Engine code stays pure (no UI or platform imports) so it can be simulated and tested.
 - Kids Zone must stay free of accounts, data collection, ads and tracking.
 - The privacy policy states: no server, no analytics, no ads, no cookies, everything in the
-  browser; third parties are GitHub Pages, Google Fonts and the browser's speech voice. Any
+  browser; third parties are GitHub Pages and the browser's speech voice only. The page must
+  load nothing from another host (no CDN scripts, font services, embeds or remote images). Any
   feature that breaks one of those statements (analytics, cloud accounts, real prizes) needs
   the policy changed first.
 - Game mechanics follow a well-known public card game; all names, art, text and code are
@@ -313,3 +316,6 @@ native apps (wording, practice round, coins); see To do.
   branch, pushed `main` and both tags to `MahimaVerma06/pip-and-swap`.
 - 2026-12-13: User asked for a licence and chose "MIT, brand reserved". Added `LICENSE` and a
   README section, committed and pushed to `main`.
+- 2026-12-13: User asked to host the fonts on the site. Downloaded Nunito and Lilita One
+  (woff2) with their OFL texts into `web/fonts`, replaced the Google Fonts links with local
+  `@font-face` rules, updated the privacy policy and `LICENSE`, redeployed, committed, pushed.

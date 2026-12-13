@@ -21,6 +21,10 @@ You may read and run these as part of this project. If you publish your own vers
 software, give it a different name and replace the characters, icons, stories and song with
 your own, so that it cannot be mistaken for Pip & Swap.
 
+Third-party fonts: the files in web/fonts (Nunito and Lilita One) belong to their own
+authors and are distributed under the SIL Open Font License 1.1. Their licence texts are in
+web/fonts/OFL-Nunito.txt and web/fonts/OFL-LilitaOne.txt. They are not covered by section 3.
+
 3. MIT License (source code)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software
