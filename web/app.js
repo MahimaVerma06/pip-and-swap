@@ -339,6 +339,7 @@
       <div class="stack gap-lg center">
         ${btn('🎈 Kids Zone', 'go:kidsHome', 'rose')}
         <p class="dim small">Kids Zone needs no account and collects no data.</p>
+        <p class="small"><a class="text-link" href="privacy.html">Privacy policy</a></p>
       </div>
       <div class="spacer"></div>`,
 
@@ -350,7 +351,7 @@
         <div class="field"><label for="si-password">Password (8+ characters)</label><input id="si-password" type="password" autocomplete="current-password"></div>
         <p class="error" id="form-error" role="alert"></p>
         <button class="btn" type="submit">Sign in</button>
-        <p class="dim small">Accounts in this version live only in this browser.</p>
+        <p class="dim small">Accounts in this version live only in this browser. <a class="text-link" href="privacy.html">Privacy policy</a></p>
       </form>`,
 
     signUp: () => `
@@ -363,7 +364,7 @@
         <label class="check" for="su-adult"><input id="su-adult" type="checkbox"> I am 13 or older</label>
         <p class="error" id="form-error" role="alert"></p>
         <button class="btn mint" type="submit">Create account</button>
-        <p class="dim small">Your account is saved only in this browser. Nothing is sent to a server.</p>
+        <p class="dim small">Your account is saved only in this browser. Nothing is sent to a server. <a class="text-link" href="privacy.html">Privacy policy</a></p>
       </form>`,
 
     home: () => `
@@ -413,7 +414,7 @@
           <p class="dim">Your account and stats will be removed from this browser. This cannot be undone.</p>
           ${btn('Delete', 'delete', 'rose')}${btn('Cancel', 'cancelDelete', 'quiet')}
         </div></div>`;
-      return `${back()}<h1>Profile</h1>${body}${dialog}`;
+      return `${back()}<h1>Profile</h1>${body}<p class="small"><a class="text-link" href="privacy.html">Privacy policy</a></p>${dialog}`;
     },
 
     game: () => {

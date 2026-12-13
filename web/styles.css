@@ -229,6 +229,15 @@ body.kids .link { color: var(--ink); font-size: 18px; font-weight: 800; }
 .tape li:first-child { font-weight: 800; }
 .tape .p { color: var(--accent); font-variant-numeric: tabular-nums; }
 
+/* Privacy policy and other reading pages */
+.prose { max-width: 640px; gap: 14px; }
+.prose h2 { font-size: 20px; font-weight: 800; margin-top: 10px; text-wrap: balance; }
+.prose p, .prose li { font-size: 16px; line-height: 1.55; }
+.prose ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.prose a, .text-link { color: var(--accent); font-weight: 700; text-underline-offset: 3px; }
+.prose a.link { color: var(--dim); text-decoration: none; }
+.prose .panel p { font-size: 16px; }
+
 /* Coins and prize stall */
 .mascot { overflow: visible; }
 .coins { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }

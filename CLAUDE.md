@@ -35,7 +35,7 @@ Read this first; details are in the sections below.
 
 **Biggest open risks now that it is public**
 - Rules are Figgie's; "Pip & Swap" trademark unchecked; no legal review.
-- No privacy policy page; never tried on a real phone.
+- Privacy policy is a plain-language draft, not reviewed by a lawyer; never tried on a real phone.
 - Android and iOS are behind the web app: old wording, no practice round, no coins, never built.
 
 **How it was tested:** `node web/engine.test.js` (2,000 simulated games) plus a headless
@@ -88,6 +88,8 @@ ios/PipAndSwap/
   Kids/    KidsViews.swift, Speaker.swift
 web/
   index.html, styles.css                   page shell and look (fonts from Google Fonts)
+  privacy.html                             privacy policy; must be updated before any change
+                                           to what data the game stores or sends
   engine.js                                rules, bots, Fruit Swap; port of the Kotlin engine,
                                            loads in the browser and under Node
   app.js                                   storage (localStorage + PBKDF2), screens, game loop
@@ -118,19 +120,23 @@ native apps (wording, practice round, coins); see To do.
 ## Current state (verified 2026-12-13)
 
 - **The web app works and is the only playable version.**
+  - Public repository: https://github.com/MahimaVerma06/pip-and-swap . Branch `main` is this
+    whole project (pushed 2026-12-13 at the user's request, including this file). Branch
+    `gh-pages` holds only the site files and is written by `./deploy-web.sh`.
   - Public site: https://mahimaverma06.github.io/pip-and-swap/ served by GitHub Pages from
-    the public repository `MahimaVerma06/pip-and-swap` (branch `main`, root). That repository
-    holds only `index.html`, `styles.css`, `engine.js`, `app.js`, a short README and
-    `.nojekyll`. Redeploy with `./deploy-web.sh` after any change to `web/`.
+    `gh-pages`. `git push` does not update the site; run `./deploy-web.sh` after any change
+    to `web/`.
   - Private Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
-    (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the four `web/` files after changes).
+    (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the five `web/` files after changes).
   - After a web change, update both, or the two copies drift.
 - All v0.1 native code is written for both platforms. **Neither native app has ever been compiled.**
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
   no Java runtime, so no build or test can run here yet. `android/local.properties` does
   not exist.
-- The folder is a local git repository (branch `main`, tags `v1.0.0`, `v1.1.0`). No remote;
-  the public site repository is separate and written only by `deploy-web.sh`.
+- Git: branch `main`, tags `v1.0.0`, `v1.1.0`, remote `origin` = the public repository.
+  Commits use GitHub's no-reply address (set in this repository's git config) so the user's
+  personal email is not published. Everything in this repository is public: never commit
+  secrets, keystores, personal details or anything the user would not want read by strangers.
 - No TODO / FIXME markers in the source.
 
 ## Versions
@@ -173,6 +179,8 @@ native apps (wording, practice round, coins); see To do.
       spent at the prize stall on hats for Pip (15 / 40 / 80) and stall colours (25 each).
       Wallet is per account, or per browser for guests. `PRIZES` and `store.redeem` in `web/app.js`
 - [x] Web: public launch on GitHub Pages (2026-12-13), verified loading in Chrome over https
+- [x] Web: privacy policy page `web/privacy.html` (2026-12-13), linked from welcome, sign in,
+      sign up and profile; live at https://mahimaverma06.github.io/pip-and-swap/privacy.html
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
@@ -191,7 +199,10 @@ native apps (wording, practice round, coins); see To do.
 - [ ] Port the stall-trader wording and the practice round to Android and iOS (web only today)
 - [ ] Optional: own domain
 - [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
-- [ ] Privacy policy page before promoting it publicly
+- [ ] Privacy policy: legal review, and a contact email (today the only contact is the public
+      GitHub issues page; the user's email was deliberately not published)
+- [ ] Optional: serve the fonts from the site itself instead of Google Fonts, so no visitor
+      data reaches Google (matters most for Kids Zone)
 - [ ] Optional: installable PWA (manifest, offline cache)
 
 ### First build of the native apps (blocked until Xcode and Android Studio are installed)
@@ -226,12 +237,10 @@ native apps (wording, practice round, coins); see To do.
   redeemable only inside the game for looks. Claude's choice, not confirmed by the user:
   no cash value, no purchase with real money, no coins in Kids Zone. Reason: no server, and
   real-value prizes in a staking game with a kids area raise gambling and child-safety rules.
-- Git: repository started 2026-12-13 at the user's request to keep a first version. The full
-  project repository is local only, with no remote. Do not push it: it holds these notes and
-  the unbuilt native apps.
-- Public hosting: only the built web files go to the public repository, through
-  `deploy-web.sh`, committed with GitHub's no-reply address so no personal email is exposed.
-  Claude's choice: narrower than the "full source" repository first offered to the user.
+- Git: repository started 2026-12-13 at the user's request to keep a first version. Later the
+  same day the user asked for the whole repository to be public on GitHub, so it was pushed,
+  notes included. History was rewritten once before the first push to replace the personal
+  email with GitHub's no-reply address; do not rewrite pushed history again.
 - Player-facing language (user feedback 2026-12-13: the game was confusing, "who was I, how
   was I trading?"): the player is a market stall trader; avoid trading jargon such as bid,
   offer, quote, goal suit in the interface. Engine code and its messages keep the old terms.
@@ -255,6 +264,10 @@ native apps (wording, practice round, coins); see To do.
   out of regions that change every second.
 - Engine code stays pure (no UI or platform imports) so it can be simulated and tested.
 - Kids Zone must stay free of accounts, data collection, ads and tracking.
+- The privacy policy states: no server, no analytics, no ads, no cookies, everything in the
+  browser; third parties are GitHub Pages, Google Fonts and the browser's speech voice. Any
+  feature that breaks one of those statements (analytics, cloud accounts, real prizes) needs
+  the policy changed first.
 - Game mechanics follow a well-known public card game; all names, art, text and code are
   original and must stay that way.
 
@@ -283,3 +296,9 @@ native apps (wording, practice round, coins); see To do.
 - 2026-12-13: User approved a GitHub deploy. Added `deploy-web.sh`, created public repository
   `MahimaVerma06/pip-and-swap`, turned on GitHub Pages. Site verified live (all four files
   return 200, welcome screen renders in headless Chrome). Changes committed locally the same day.
+- 2026-12-13: User asked for a privacy policy page. Wrote `web/privacy.html` from what the
+  code actually does, linked it in the game, added it to `deploy-web.sh`, redeployed the
+  public site and the artifact.
+- 2026-12-13: User asked to push the whole repository to GitHub as public. Committed pending
+  work, switched commit email to GitHub's no-reply address, moved the site to the `gh-pages`
+  branch, pushed `main` and both tags to `MahimaVerma06/pip-and-swap`.

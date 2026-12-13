@@ -85,7 +85,8 @@ If Xcode refuses to open the project file, run `brew install xcodegen && xcodege
 - [ ] Google Play developer account (one-time US$25) and Apple Developer Program (US$99/year)
 - [ ] Your own app id / bundle id (replace `com.pipandswap.app` in `android/app/build.gradle.kts` and in Xcode)
 - [ ] Android upload keystore for signing the release bundle
-- [ ] A privacy policy web page (both stores require the link)
+- [x] A privacy policy web page: https://mahimaverma06.github.io/pip-and-swap/privacy.html
+      (plain-language draft; have it reviewed before the store submissions)
 - [ ] Store listing: screenshots, description, age rating answers. Because the app has a kids area,
       both stores apply their families / kids rules: no ads or tracking in Kids Zone (there are none)
 - [ ] A check that the name "Pip & Swap" is free to use as a trademark in your markets. The game's

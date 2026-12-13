@@ -1,9 +1,10 @@
 #!/bin/sh
 # Publish the web game to GitHub Pages.
 #
-# Only the four files the browser needs are pushed, to a separate public repository
-# (pip-and-swap). The rest of this project (native apps, notes) stays on this machine.
-# Each run replaces the site repository's contents with the current web/ folder.
+# The public repository (pip-and-swap) keeps the full project on its `main` branch.
+# The live site is served from its `gh-pages` branch, which holds only the files the
+# browser needs. Each run replaces that branch with the current web/ folder.
+# Pushing `main` does not change the live site; run this script to do that.
 #
 # Usage: ./deploy-web.sh
 set -eu
@@ -25,27 +26,21 @@ fi
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-cp "$HERE/web/index.html" "$HERE/web/styles.css" "$HERE/web/engine.js" "$HERE/web/app.js" "$WORK/"
+cp "$HERE/web/index.html" "$HERE/web/privacy.html" "$HERE/web/styles.css" "$HERE/web/engine.js" "$HERE/web/app.js" "$WORK/"
 touch "$WORK/.nojekyll"
-cat > "$WORK/README.md" <<EOF
-# Pip & Swap
-
-A fast, friendly trading card game against three bot traders, with a gentle Kids Zone.
-
-**Play it:** https://$(echo "$LOGIN" | tr '[:upper:]' '[:lower:]').github.io/$REPO_NAME/
-
-Plain HTML, CSS and JavaScript. Accounts, stats and coins are saved only in your own browser.
-EOF
 
 cd "$WORK"
-git init -q -b main
+git init -q -b gh-pages
 git add -A
 git -c user.name="$LOGIN" -c user.email="$EMAIL" commit -q -m "Publish Pip & Swap web game"
-git push -q --force "https://github.com/$LOGIN/$REPO_NAME.git" main
+git push -q --force "https://github.com/$LOGIN/$REPO_NAME.git" gh-pages
 
-# Turn Pages on the first time; later runs just redeploy on push.
-gh api "repos/$LOGIN/$REPO_NAME/pages" >/dev/null 2>&1 ||
-  gh api -X POST "repos/$LOGIN/$REPO_NAME/pages" -f "source[branch]=main" -f "source[path]=/" >/dev/null
+# Serve the site from gh-pages: turn Pages on the first time, otherwise point it there.
+if gh api "repos/$LOGIN/$REPO_NAME/pages" >/dev/null 2>&1; then
+  gh api -X PUT "repos/$LOGIN/$REPO_NAME/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+else
+  gh api -X POST "repos/$LOGIN/$REPO_NAME/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+fi
 
 echo "Deployed. Live in a minute or two at:"
 echo "https://$(echo "$LOGIN" | tr '[:upper:]' '[:lower:]').github.io/$REPO_NAME/"
