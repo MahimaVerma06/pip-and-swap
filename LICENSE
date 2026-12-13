@@ -1,0 +1,42 @@
+Pip & Swap licence
+
+Copyright (c) 2026 MahimaVerma06 (https://github.com/MahimaVerma06)
+
+1. What this covers
+
+The source code in this repository is licensed under the MIT License in section 3.
+
+2. What it does not cover (brand reserved)
+
+The following are not licensed and all rights in them are reserved by the copyright holder:
+
+  - the name "Pip & Swap" and the names "Giggle Market" and "Giggle Fruit";
+  - the characters Pip, Giggi, Momo and Bubbles: their names and their designs, including
+    the drawing code and data that produce them (for example the `mascot` function in
+    web/app.js, Mascot.kt and Mascot.swift, and the launcher icon vector);
+  - the app icons and store artwork (for example store-icon-512.png and AppIcon.png);
+  - the stories and song text in Kids Zone.
+
+You may read and run these as part of this project. If you publish your own version of the
+software, give it a different name and replace the characters, icons, stories and song with
+your own, so that it cannot be mistaken for Pip & Swap.
+
+3. MIT License (source code)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+and associated documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+In section 3, "the Software" means the source code described in section 1 and does not
+include the items listed in section 2.

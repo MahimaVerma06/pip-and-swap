@@ -123,3 +123,10 @@ web/
   app.js                                         storage, screens, game loop
   engine.test.js                                 Node simulation test
 ```
+
+## Licence
+
+The source code is under the MIT License: reuse it, change it, sell it, with credit.
+The name Pip & Swap, the characters (Pip, Giggi, Momo, Bubbles), the icons and the Kids Zone
+stories and song are not included; a version you publish needs its own name and its own
+characters and art. Full terms in [LICENSE](LICENSE).

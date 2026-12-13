@@ -97,6 +97,8 @@ web/
 
 ios/project.yml                            XcodeGen fallback if the .xcodeproj will not open
 
+LICENSE                                    MIT for code; name, characters, icons, stories reserved
+deploy-web.sh                              publishes web/ to the gh-pages branch (the live site)
 .vscode/tasks.json                         build / test / install tasks for both platforms
 store-icon-512.png                         store listing icon
 ```
@@ -181,6 +183,7 @@ native apps (wording, practice round, coins); see To do.
 - [x] Web: public launch on GitHub Pages (2026-12-13), verified loading in Chrome over https
 - [x] Web: privacy policy page `web/privacy.html` (2026-12-13), linked from welcome, sign in,
       sign up and profile; live at https://mahimaverma06.github.io/pip-and-swap/privacy.html
+- [x] `LICENSE` added and pushed (2026-12-13): MIT for code, brand reserved
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
@@ -232,6 +235,12 @@ native apps (wording, practice round, coins); see To do.
 - [ ] Tablet layout and landscape
 
 ## Decisions and constraints
+
+- Licence (chosen by the user 2026-12-13): MIT for source code, brand reserved. `LICENSE`
+  carves out the name, the four characters and their drawing code, icons, and Kids Zone
+  stories and song. Copyright holder is written as the GitHub handle `MahimaVerma06`; the
+  user has not asked for a real name there. The MIT grant cannot be withdrawn from copies
+  already taken. Custom wording, not reviewed by a lawyer.
 
 - Coins (user request 2026-12-13: "digital coins that are redeemable"): built as play coins
   redeemable only inside the game for looks. Claude's choice, not confirmed by the user:
@@ -302,3 +311,5 @@ native apps (wording, practice round, coins); see To do.
 - 2026-12-13: User asked to push the whole repository to GitHub as public. Committed pending
   work, switched commit email to GitHub's no-reply address, moved the site to the `gh-pages`
   branch, pushed `main` and both tags to `MahimaVerma06/pip-and-swap`.
+- 2026-12-13: User asked for a licence and chose "MIT, brand reserved". Added `LICENSE` and a
+  README section, committed and pushed to `main`.
