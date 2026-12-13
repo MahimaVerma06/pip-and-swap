@@ -48,6 +48,8 @@ the rest of the pot.
 ## Run it
 
 ### Web
+- Winning a round earns play coins, spent at the in-game prize stall on hats for Pip and stall
+  colours. Coins have no cash value and are saved in the player's browser.
 - New players: Home > "Practice round" is a one-minute guided round with no clock.
 - Play locally: `cd web && python3 -m http.server 8080`, then open http://localhost:8080
   (VS Code task "Web: play locally").

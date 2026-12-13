@@ -15,7 +15,7 @@
   const store = (function () {
     const KEY = 'pipandswap';
     const OLD_KEY = 'giggie'; // the game's first name; keep reading saves made under it
-    let mem = { users: {}, session: null, kidsStars: 0, kidsStickers: [] };
+    let mem = { users: {}, session: null, kidsStars: 0, kidsStickers: [], guest: {} };
     try {
       const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
       if (raw) mem = Object.assign(mem, JSON.parse(raw));
@@ -31,6 +31,15 @@
       const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
       return b64(new Uint8Array(bits));
     }
+    // Play coins and prizes belong to the signed-in account, or to this browser for guests.
+    const wallet = () => {
+      const w = (mem.session && mem.users[mem.session]) || mem.guest;
+      if (!w.coins) w.coins = 0;
+      if (!w.owned) w.owned = [];
+      if (!w.stall) w.stall = 'gold';
+      if (!w.hat) w.hat = '';
+      return w;
+    };
     const NO_CRYPTO = 'Accounts need a secure (https) page. You can still play as a guest.';
     return {
       current() {
@@ -80,6 +89,29 @@
         u.wins = (u.wins || 0) + (won ? 1 : 0);
         u.totalNet = (u.totalNet || 0) + net;
         save();
+      },
+      coins: () => wallet().coins,
+      addCoins(n) { wallet().coins += n; save(); },
+      owns: (id) => wallet().owned.includes(id),
+      look: () => ({ stall: wallet().stall, hat: wallet().hat }),
+      /** Spend coins on a prize. Returns false when the balance is too low. */
+      redeem(item) {
+        const w = wallet();
+        if (w.owned.includes(item.id)) return true;
+        if (w.coins < item.price) return false;
+        w.coins -= item.price;
+        w.owned.push(item.id);
+        save();
+        return true;
+      },
+      use(kind, value) { wallet()[kind] = value; save(); },
+      /** True the first time it is called for a given one-off reward. */
+      once(flag) {
+        const w = wallet();
+        if (w[flag]) return false;
+        w[flag] = true;
+        save();
+        return true;
       },
       // Kids Zone keeps no personal data: just stars and stickers in this browser.
       kidsStars: () => mem.kidsStars || 0,
@@ -136,6 +168,19 @@
     },
   };
 
+  // Prizes are looks only. Coins are play coins with no cash value.
+  const WIN_COINS = 10;
+  const PRACTICE_COINS = 5;
+  const PRIZES = [
+    { id: 'hat-party', kind: 'hat', value: 'party', name: 'Party hat', price: 15 },
+    { id: 'hat-top', kind: 'hat', value: 'top', name: 'Top hat', price: 40 },
+    { id: 'hat-crown', kind: 'hat', value: 'crown', name: 'Crown', price: 80 },
+    { id: 'stall-ocean', kind: 'stall', value: 'ocean', name: 'Ocean stall', price: 25 },
+    { id: 'stall-sunset', kind: 'stall', value: 'sunset', name: 'Sunset stall', price: 25 },
+    { id: 'stall-forest', kind: 'stall', value: 'forest', name: 'Forest stall', price: 25 },
+  ];
+  const STALL_SWATCH = { gold: ['#12122b', '#ffc53d'], ocean: ['#0d1b33', '#5cc8ff'], sunset: ['#2a1226', '#ff9f6b'], forest: ['#0f2420', '#7be495'] };
+
   const state = {
     screen: store.current() ? 'home' : 'welcome',
     profile: store.current(),
@@ -153,6 +198,7 @@
     sticker: '',
     gate: null,
     tut: null, // { step } while the guided practice round is running
+    earned: 0, // coins won in the round just finished
   };
 
   // --------------------------------------------------------- practice round
@@ -205,6 +251,7 @@
     state.game = g;
     state.bots = [];
     state.tut = { step: 0 };
+    state.earned = 0;
     state.selected = 3;
     state.price = 5;
     state.message = '';
@@ -220,6 +267,10 @@
     state.tut.step++;
     const next = TUT[state.tut.step];
     if (next.enter) next.enter(g);
+    if (g.finished && store.once('practiceReward')) {
+      state.earned = PRACTICE_COINS;
+      store.addCoins(PRACTICE_COINS);
+    }
     state.message = '';
     render();
     window.scrollTo(0, 0);
@@ -237,7 +288,17 @@
   const CAST_COLORS = ['#FFD23F', '#FF8FB1', '#5CC8FF', '#7BE495'];
   const CAST_NAMES = ['Giggi', 'Momo', 'Pip', 'Bubbles'];
   /** Pip & Swap's original characters, drawn in code. who: 0 round ears, 1 long, 2 pointy, 3 antenna. */
-  function mascot(whoIdx, size) {
+  const HATS = {
+    party: '<path d="M39 23 50 -2 61 23Z" fill="#FF6B8B"/><path d="M43.5 13 56.5 13M41 19 59 19" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="-2" r="4" fill="#FFC53D"/>',
+    top: '<rect x="38" y="0" width="24" height="20" rx="2" fill="#2B2B4A"/><rect x="38" y="13" width="24" height="5" fill="#FF6B8B"/><rect x="31" y="19" width="38" height="5" rx="2.5" fill="#2B2B4A"/>',
+    crown: '<path d="M35 23V5l8 8 7-11 7 11 8-8v18Z" fill="#FFC53D" stroke="#E0A100" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.5" fill="#FF6B8B"/>',
+  };
+  const coin = (size = 18) => `<svg class="coin" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FFC53D" stroke="#E0A100" stroke-width="2"/><circle cx="10" cy="10" r="4.5" fill="none" stroke="#E0A100" stroke-width="1.5"/></svg>`;
+  const coins = (n) => `<span class="coins">${coin()}<span class="num">${n}</span></span>`;
+
+  // Pip wears the hat that is in use; pass `hat` to preview another one ('' for none).
+  function mascot(whoIdx, size, hat) {
+    if (hat === undefined) hat = whoIdx === 2 ? store.look().hat : '';
     const c = CAST_COLORS[whoIdx];
     const ink = '#2B2B4A';
     const ears = [
@@ -253,6 +314,7 @@
       <g class="eyes"><circle cx="36" cy="50" r="8.5" fill="#fff"/><circle cx="64" cy="50" r="8.5" fill="#fff"/><circle cx="36" cy="51" r="4.5" fill="${ink}"/><circle cx="64" cy="51" r="4.5" fill="${ink}"/></g>
       <circle cx="24" cy="63" r="5" fill="#FF8FA3" opacity=".6"/><circle cx="76" cy="63" r="5" fill="#FF8FA3" opacity=".6"/>
       <path d="M59.4 65.4A10 7 0 0 1 40.6 65.4" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+      ${HATS[hat] || ''}
     </svg>`;
   }
 
@@ -308,11 +370,14 @@
       <div class="row">
         ${mascot(2, 72)}
         <div><h1>Hi, ${esc(state.profile ? state.profile.name : 'Guest')}!</h1><p class="dim">Your market stall is ready. Buy low, sell high.</p></div>
+        <span class="spacer"></span>
+        <span class="pill accent" aria-label="${store.coins()} coins">${coins(store.coins())}</span>
       </div>
       <div class="stack gap-lg">
         ${btn('🎓&nbsp; Practice round · learn in 1 minute', 'tutorial', 'white')}
         ${btn('▶&nbsp; Play · 4 minutes', 'play:240')}
         ${btn('⚡&nbsp; Quick game · 2 minutes', 'play:120', 'mint')}
+        ${btn('🎁&nbsp; Prize stall · spend your coins', 'go:shop', 'quiet')}
         ${btn('How to play', 'go:howTo', 'quiet')}
         ${btn('Profile &amp; stats', 'go:profile', 'quiet')}
       </div>
@@ -325,6 +390,7 @@
         ['The secret prize suit', 'Ember and Sun are partners; Wave and Leaf are partners. The prize suit is the partner of the 12-card suit. So if Wave is the big suit, Leaf is the prize.'],
         ['Buying and selling', "Like haggling at a market. Say what you would pay for a card, or what you would sell one for, and wait for someone to agree. Or press Buy or Sell to take another trader's price straight away. Every deal wipes all the prices off the board."],
         ['Closing time', 'When the clock runs out the prize suit is revealed. Each prize card pays 10 chips from the pot. Whoever holds the most prize cards wins the rest of the pot. All other cards pay nothing.'],
+        ['Coins and prizes', `Win a real round and you earn ${WIN_COINS} coins, plus 1 more for every 10 chips of profit. Spend them at the prize stall on hats for Pip and new colours for your stall. They are play coins: no cash value.`],
         ['Tip', 'Count your cards. A suit you hold lots of is probably the big one, which makes its partner the likely prize. And watch what the others are keen to buy!'],
       ];
       return `${back()}<h1>How to play</h1>${btn('🎓&nbsp; Try a practice round', 'tutorial', 'white')}${steps.map(([t, b]) => `<section class="panel"><h3>${t}</h3><p>${b}</p></section>`).join('')}`;
@@ -338,6 +404,7 @@
         : `<div><p style="font-size:22px;font-weight:800;color:var(--accent)">${esc(p.name)}</p><p class="dim">${esc(p.email)}</p></div>
            <div class="row">${stat('Games', p.games)}${stat('Wins', p.wins)}</div>
            <div class="row">${stat('Total chips', signed(p.totalNet))}${stat('Best game', p.games === 0 ? '–' : signed(p.bestNet))}</div>
+           <div class="row">${stat('Coins', store.coins())}${stat('Prizes', PRIZES.filter((x) => store.owns(x.id)).length + ' of ' + PRIZES.length)}</div>
            <div class="gap-lg">${btn('Sign out', 'signOut', 'quiet')}</div>
            <button type="button" class="link danger center-self" data-action="askDelete">Delete my account</button>`;
       const dialog = !state.confirmDelete ? '' : `
@@ -435,6 +502,41 @@
         </div>`;
     },
 
+    shop: () => {
+      const balance = store.coins();
+      const look = store.look();
+      const card = (item) => {
+        const owned = store.owns(item.id);
+        const inUse = look[item.kind] === item.value;
+        const preview = item.kind === 'hat'
+          ? mascot(2, 56, item.value)
+          : `<span class="swatch" style="background:${STALL_SWATCH[item.value][0]}"><i style="background:${STALL_SWATCH[item.value][1]}"></i></span>`;
+        let action;
+        if (!owned) {
+          action = balance >= item.price
+            ? `<button type="button" class="btn mint small-btn" data-action="redeem:${item.id}">Get it</button>`
+            : `<span class="dim small">Need ${item.price - balance} more</span>`;
+        } else if (inUse) {
+          action = item.kind === 'hat'
+            ? `<button type="button" class="btn quiet small-btn" data-action="use:hat:">Take off</button>`
+            : '<span class="pill mint">In use</span>';
+        } else {
+          action = `<button type="button" class="btn small-btn" data-action="use:${item.kind}:${item.value}">Use</button>`;
+        }
+        return `<div class="prize">${preview}<div class="grow"><b>${item.name}</b><div class="dim small">${owned ? 'Yours' : `${coins(item.price)}`}</div></div>${action}</div>`;
+      };
+      const section = (title, kind, extra = '') => `<h2 class="section">${title}</h2>${extra}${PRIZES.filter((x) => x.kind === kind).map(card).join('')}`;
+      const classic = `<div class="prize"><span class="swatch" style="background:${STALL_SWATCH.gold[0]}"><i style="background:${STALL_SWATCH.gold[1]}"></i></span><div class="grow"><b>Golden stall</b><div class="dim small">Yours</div></div>${
+        look.stall === 'gold' ? '<span class="pill mint">In use</span>' : '<button type="button" class="btn small-btn" data-action="use:stall:gold">Use</button>'}</div>`;
+      return `
+        ${back()}
+        <div class="row"><h1 class="grow">Prize stall</h1><span class="pill accent" aria-label="${balance} coins">${coins(balance)}</span></div>
+        <p class="dim">Win a round to earn coins, then swap them for prizes here.</p>
+        ${section('Hats for Pip', 'hat')}
+        ${section('Stall colours', 'stall', classic)}
+        <p class="dim small">Coins are play coins. They have no cash value and can only be spent in this game.</p>`;
+    },
+
     kidsHome: () => `
       <div class="cast">${mascot(1, 60)}${mascot(0, 100)}${mascot(2, 60)}${mascot(3, 60)}</div>
       <h1 class="kids-title">Giggle Market</h1>
@@ -519,6 +621,9 @@
         <p class="dim">${SUITS[goal.partner].emoji} ${SUITS[goal.partner].label} had 12 cards, so its partner ${goal.label} was the prize.</p>
         <p class="dim num">Cards in play: ${SUITS.map((s) => `${s.emoji} ${g.deckCounts[s.id]}`).join(' &nbsp; ')}</p>
         ${rows}
+        <p class="earned">${state.earned
+          ? `${coin(22)} You earned <b>${state.earned} coins</b>${state.tut ? ' for finishing practice' : ''}. Spend them at the prize stall.`
+          : state.tut ? 'Win a real round to earn coins for the prize stall.' : 'No coins this time. Win a round to earn some.'}</p>
         ${btn(state.tut ? 'Play a real round' : 'Play again', 'again')}${btn('Home', 'back', 'quiet')}
       </div>`;
   }
@@ -554,6 +659,7 @@
   function render() {
     const kids = KIDS.includes(state.screen);
     document.body.classList.toggle('kids', kids);
+    document.body.dataset.stall = store.look().stall;
     root.className = 'app' + (state.screen === 'game' ? ' wide' : '') + (state.screen === 'game' && state.tut && !state.game.finished ? ' tut' : '') + (kids || state.screen === 'welcome' ? ' centered' : '');
     const html = views[state.screen]();
     const tpl = document.createElement('template');
@@ -606,7 +712,7 @@
   function goBack() {
     const s = state.screen;
     if (s === 'signIn' || s === 'signUp') go('welcome');
-    else if (s === 'game' || s === 'howTo' || s === 'profile') go('home');
+    else if (s === 'game' || s === 'howTo' || s === 'profile' || s === 'shop') go('home');
     else if (s === 'kidsHome') go('parentGate');
     else if (KIDS.includes(s)) go('kidsHome');
   }
@@ -621,6 +727,7 @@
     state.message = 'Tap a suit, set a price, then say what you will pay or sell for.';
     state.selected = 0;
     state.price = 5;
+    state.earned = 0;
     state.screen = 'game';
     const game = state.game;
     state.timer = setInterval(() => {
@@ -629,7 +736,10 @@
       if (game.finished) {
         stopRound();
         const me = game.payouts[0];
-        store.recordGame(me.net, me.net === Math.max(...game.payouts.map((p) => p.net)));
+        const won = me.net === Math.max(...game.payouts.map((p) => p.net));
+        store.recordGame(me.net, won);
+        state.earned = won ? WIN_COINS + Math.max(0, Math.floor(me.net / 10)) : 0;
+        if (state.earned) store.addCoins(state.earned);
         state.profile = store.current();
       }
       render();
@@ -682,6 +792,19 @@
     }
     switch (name) {
       case 'tutorial': return startTutorial();
+      case 'redeem': {
+        const item = PRIZES.find((x) => x.id === arg);
+        if (item && store.redeem(item)) store.use(item.kind, item.value);
+        return render();
+      }
+      case 'use': {
+        const [, kind, value] = el.dataset.action.split(':');
+        if (kind === 'hat' || kind === 'stall') {
+          const item = PRIZES.find((x) => x.kind === kind && x.value === value);
+          if (!item || store.owns(item.id)) store.use(kind, item ? value : kind === 'stall' ? 'gold' : '');
+        }
+        return render();
+      }
       case 'go': return go(arg);
       case 'back': return goBack();
       case 'guest': state.guest = true; return go('home');

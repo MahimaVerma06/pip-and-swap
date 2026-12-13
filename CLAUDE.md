@@ -90,8 +90,16 @@ reference; `web/engine.js` follows it line for line.
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
   no Java runtime, so no build or test can run here yet. `android/local.properties` does
   not exist.
-- The folder is not a git repository. There is no version history.
+- The folder is a local git repository (branch `main`, tags `v1.0.0`, `v1.1.0`). No remote.
 - No TODO / FIXME markers in the source.
+
+## Versions
+
+- **v1.0.0** (git tag, 2026-12-13): first version, as the user asked to keep it. Web app with
+  practice round and stall-trader wording; no coins.
+- **v1.1.0** (git tag, 2026-12-13): adds play coins and the prize stall. This is what the
+  published artifact serves.
+- Native `versionName` / `MARKETING_VERSION` are still 0.1.0 because those apps are unbuilt.
 
 ## Done
 
@@ -120,6 +128,10 @@ reference; `web/engine.js` follows it line for line.
 - [x] Web: stall-trader framing and plainer wording (2026-12-13). "Prize suit" instead of
       "goal suit"; "I'll pay N" / "I'll sell for N" instead of Bid / Offer; "Buy · N, Juno is
       selling" on quote buttons; results explain why the prize suit was the prize
+- [x] Web: play coins and prize stall (2026-12-13, v1.1.0). Winning a real round pays
+      10 coins + 1 per 10 chips of profit; first finished practice round pays 5. Coins are
+      spent at the prize stall on hats for Pip (15 / 40 / 80) and stall colours (25 each).
+      Wallet is per account, or per browser for guests. `PRIZES` and `store.redeem` in `web/app.js`
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
@@ -133,6 +145,12 @@ reference; `web/engine.js` follows it line for line.
 ## To do
 
 ### Web
+- [ ] Make it public: only the user can do this (artifact page on claude.ai > Share), or
+      approve a deploy to a public host such as GitHub Pages
+- [ ] If coins should ever be redeemable for anything real (vouchers, goods, money): needs a
+      server-side ledger and accounts, plus legal review (prize/gambling rules, children).
+      Today coins live in the browser and can be edited by the player
+- [ ] Port coins and the prize stall to Android and iOS
 - [ ] Port the stall-trader wording and the practice round to Android and iOS (web only today)
 - [ ] Choose public hosting (artifact share link, or Netlify / Vercel / Cloudflare Pages /
       GitHub Pages) and a domain
@@ -165,9 +183,15 @@ reference; `web/engine.js` follows it line for line.
 - [ ] Studio-quality kids art, animation, music and recorded voices
 - [ ] Languages other than English
 - [ ] Tablet layout and landscape
-- [ ] Put the project under git
 
 ## Decisions and constraints
+
+- Coins (user request 2026-12-13: "digital coins that are redeemable"): built as play coins
+  redeemable only inside the game for looks. Claude's choice, not confirmed by the user:
+  no cash value, no purchase with real money, no coins in Kids Zone. Reason: no server, and
+  real-value prizes in a staking game with a kids area raise gambling and child-safety rules.
+- Git: repository started 2026-12-13 at the user's request to keep a first version. Local
+  only, no remote.
 
 - Player-facing language (user feedback 2026-12-13: the game was confusing, "who was I, how
   was I trading?"): the player is a market stall trader; avoid trading jargon such as bid,
@@ -213,3 +237,7 @@ reference; `web/engine.js` follows it line for line.
 - 2026-12-13: User found the game confusing. Added stall-trader framing, plainer labels and a
   guided practice round to the web app; walkthrough test extended to cover it (55 checks pass);
   artifact republished. Native apps not updated.
+- 2026-12-13: User asked to keep the game as the first version, make it public, and add
+  redeemable coins. Started git and tagged v1.0.0; added coins and prize stall (v1.1.0);
+  walkthrough test now 67 checks, all pass; artifact republished. Making it public is left
+  to the user: Claude cannot change who can see the artifact.
