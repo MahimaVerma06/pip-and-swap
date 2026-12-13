@@ -25,22 +25,49 @@ Read this first; details are in the sections below.
 5. **Version 1.0 kept.** Git started; tag `v1.0.0` is the first version the user approved.
 6. **Coins added (v1.1.0).** Winning pays play coins, redeemable in the game's prize stall
    for hats for Pip and stall colours.
-7. **Public.** The game is live for anyone at https://mahimaverma06.github.io/pip-and-swap/
-   (GitHub Pages, deployed 2026-12-13 at the user's request). A private copy is also a Claude
-   artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
+7. **Game made public.** Live for anyone at https://mahimaverma06.github.io/pip-and-swap/
+   (GitHub Pages, served from the `gh-pages` branch, updated by `./deploy-web.sh`). A private
+   copy is also a Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
+8. **Privacy policy added.** `web/privacy.html`, written from what the code does, linked from
+   welcome, sign in, sign up and profile.
+9. **Whole project made public.** https://github.com/MahimaVerma06/pip-and-swap , branch
+   `main`, with tags `v1.0.0` and `v1.1.0`. Commits use GitHub's no-reply email.
+10. **Licence added.** MIT for source code; name, characters, icons and Kids Zone stories
+    reserved.
+11. **Fonts hosted on the site.** Google Fonts removed; the page now loads nothing from any
+    third-party host.
+
+**Where things stand**
+- Local `main`, GitHub `main`, the live site and the artifact all match (last commit:
+  fonts hosted locally, then this summary).
+- Nothing is in progress. No request from the user is unanswered.
 
 **Waiting on the user**
 - Confirm that in-game-only coins are what was meant by "redeemable".
 - Install Xcode and Android Studio so the native apps can be built.
+- Optional choices offered and not yet taken: a contact email for the privacy policy, a real
+  or company name as copyright holder in `LICENSE`, removing this file from the public
+  repository.
 
 **Biggest open risks now that it is public**
 - Rules are Figgie's; "Pip & Swap" trademark unchecked; no legal review.
-- Privacy policy is a plain-language draft, not reviewed by a lawyer; never tried on a real phone.
-- Android and iOS are behind the web app: old wording, no practice round, no coins, never built.
+- Privacy policy and licence wording are plain-language drafts, not reviewed by a lawyer.
+- Never tried on a real phone.
+- Android and iOS are behind the web app: old wording, no practice round, no coins, no
+  privacy link, never built.
+
+**Checklist after any change to `web/`**
+1. `node web/engine.test.js`
+2. `./deploy-web.sh` (public site)
+3. Republish the changed files to the artifact
+4. Commit and `git push` (`main`)
+5. If the change affects what data is stored or sent, update `web/privacy.html` first
+6. Update this file
 
 **How it was tested:** `node web/engine.test.js` (2,000 simulated games) plus a headless
-Chrome walkthrough of every screen (67 checks, all passing at v1.1.0). The walkthrough script
-was a temporary file and is not in the repository; rebuild it if needed.
+Chrome walkthrough of every screen (67 checks, all passing, last run after the privacy page
+was added). The walkthrough script was a temporary file and is not in the repository; rebuild
+it if needed. The live site was checked after each deploy (files return 200, pages render).
 
 ## What Pip & Swap is
 
@@ -194,7 +221,8 @@ native apps (wording, practice round, coins); see To do.
 
 ## In progress
 
-- [ ] Nothing active. Web launch finished 2026-12-13.
+- [ ] Nothing active. Web launch, privacy policy, public repository, licence and local
+      fonts all finished 2026-12-13.
 
 ## To do
 
@@ -319,3 +347,5 @@ native apps (wording, practice round, coins); see To do.
 - 2026-12-13: User asked to host the fonts on the site. Downloaded Nunito and Lilita One
   (woff2) with their OFL texts into `web/fonts`, replaced the Google Fonts links with local
   `@font-face` rules, updated the privacy policy and `LICENSE`, redeployed, committed, pushed.
+- 2026-12-13: User asked for the progress to be recorded again. Refreshed the Progress summary
+  (steps 8 to 11, current standing, open choices, post-change checklist).
