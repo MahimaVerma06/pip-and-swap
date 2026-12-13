@@ -1,0 +1,215 @@
+# Pip & Swap — project context and progress log
+
+This file is the persistent record of the project: what exists, what is done, what is in
+progress, and what is next. Claude reads it at the start of every session.
+
+**Standing rule for Claude:** update this file whenever work is finished, started, or a
+decision is made. Move items between the sections below, add a dated line to the Session
+log, and keep "Current state" true. Never leave it stale at the end of a session.
+
+Last updated: 2026-12-13
+
+## What Pip & Swap is
+
+Formerly named Giggie (renamed 2026-12-13). The project folder on disk is still
+`~/Downloads/Giggie`; that folder name is the only place the old name should remain, apart
+from the `giggie` localStorage fallback key in `web/app.js`.
+
+A fast trading card game for grown-ups with a gentle Kids Zone. One web app and two native
+apps with the same screens and the same rules engine, written once per platform:
+
+| Folder | Platform | Stack |
+|---|---|---|
+| `web/` | Any modern browser | Plain HTML, CSS, JavaScript; no build step, no dependencies |
+| `android/` | Android 8.0+ (minSdk 26, target/compile 36) | Kotlin, Jetpack Compose, Material 3 |
+| `ios/` | iOS 16+, iPhone portrait only | Swift 5, SwiftUI |
+
+App id / bundle id: `com.pipandswap.app` (placeholder, must be replaced before publishing).
+Version: 0.1.0 (versionCode / build 1). `README.md` holds the user-facing overview and rules.
+
+### Rules (grown-up game)
+
+40 cards, four suits (Ember, Sun, Wave, Leaf). One suit has 12 cards, one has 8, two have 10;
+nobody knows which. Ember/Sun are the warm pair, Wave/Leaf the cool pair. The goal suit is
+the partner of the 12-card suit. Four players ante 50 chips (pot 200) and get 10 cards each.
+Trade while the clock runs. At the end each goal card pays 10 from the pot, and the holder of
+the most goal cards takes the rest.
+
+## Code map
+
+```
+android/app/src/main/java/com/pipandswap/app/
+  MainActivity.kt                          navigation / app shell
+  engine/  Engine.kt, Bot.kt, FruitSwap.kt rules, bot traders, kids game (pure Kotlin)
+  data/    ProfileStore.kt                 local accounts and stats
+  ui/      AuthScreens, HomeScreens, GameScreen, Mascot, Theme
+  kids/    KidsScreens.kt, Speaker.kt      Kids Zone, text-to-speech
+android/app/src/test/.../engine/EngineTest.kt   2,000-game simulation test
+
+ios/PipAndSwap/
+  PipAndSwapApp.swift                          navigation / app shell
+  Engine/  Engine.swift, Bot.swift, FruitSwap.swift
+  Data/    ProfileStore.swift
+  UI/      AuthViews, HomeViews, GameView, Mascot, Theme
+  Kids/    KidsViews.swift, Speaker.swift
+web/
+  index.html, styles.css                   page shell and look (fonts from Google Fonts)
+  engine.js                                rules, bots, Fruit Swap; port of the Kotlin engine,
+                                           loads in the browser and under Node
+  app.js                                   storage (localStorage + PBKDF2), screens, game loop
+  engine.test.js                           Node simulation test, 2,000 seeded games
+
+ios/project.yml                            XcodeGen fallback if the .xcodeproj will not open
+
+.vscode/tasks.json                         build / test / install tasks for both platforms
+store-icon-512.png                         store listing icon
+```
+
+Any rules or screen change must be made on all three platforms. The Kotlin engine is the
+reference; `web/engine.js` follows it line for line.
+
+## Commands
+
+- Web, play locally: `cd web && python3 -m http.server 8080`, open http://localhost:8080
+- Web engine tests: `node web/engine.test.js`
+- Android engine tests: `cd android && ./gradlew test`
+- Android debug APK: `cd android && ./gradlew assembleDebug`
+- Android install: `cd android && ./gradlew installDebug`
+- Android release bundle: `cd android && ./gradlew bundleRelease`
+- iOS simulator build: `cd ios && xcodebuild -project PipAndSwap.xcodeproj -scheme PipAndSwap -sdk iphonesimulator -configuration Debug build`
+- iOS regenerate project: `cd ios && xcodegen generate`
+
+## Current state (verified 2026-12-13)
+
+- **The web app works and is the only playable version.** It is published as a private
+  Claude artifact (visible to the owner only until shared from its page on claude.ai):
+  https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
+  (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the four `web/` files after changes).
+  It is not yet on a public host or custom domain.
+- All v0.1 native code is written for both platforms. **Neither native app has ever been compiled.**
+- This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
+  no Java runtime, so no build or test can run here yet. `android/local.properties` does
+  not exist.
+- The folder is not a git repository. There is no version history.
+- No TODO / FIXME markers in the source.
+
+## Done
+
+- [x] Grown-up game: welcome, create account, sign in, guest play, sign out, delete account
+- [x] 4-player round against three bots (Nova, Rex, Juno), 4-minute and 2-minute games
+- [x] Live markets in four suits: bid, offer, buy, sell, cancel
+- [x] Results screen (goal suit, deck counts, payouts); stats saved to profile
+- [x] How-to-play screen
+- [x] Kids Zone: no account, no data collected, parent gate to leave
+- [x] Fruit Swap (money-free swapping game with clues about the secret "Giggle Fruit")
+- [x] Story time ("The Giggle Market") and "The Swap Song", read by device text-to-speech
+- [x] Stars and sticker book
+- [x] Four original code-drawn characters: Giggi, Momo, Pip, Bubbles
+- [x] Local accounts with salted PBKDF2 hash (`ProfileStore`, no server)
+- [x] Rules engine and bots tested by simulation: 2,000 games, chips and cards always add
+      up, no rejected bot actions (test ships in `android/app/src/test`)
+- [x] Android Gradle project, iOS Xcode project plus XcodeGen spec, VS Code tasks
+- [x] App icon assets and `store-icon-512.png`
+- [x] README with rules, run instructions and store checklist
+- [x] Web app in `web/` (2026-12-13): full port of every screen, engine, bots and Kids Zone
+- [x] Web engine test passes: 2,000 bot games, chips and cards conserved, 0 rejected bot
+      actions; 2,000 Fruit Swap games
+- [x] Web screens walked through in headless Chrome: guest play, full round, results, sign up,
+      sign in, stats, delete account, Fruit Swap, stickers, story, song, parent gate
+- [x] Web app published as a private Claude artifact
+- [x] Web: stall-trader framing and plainer wording (2026-12-13). "Prize suit" instead of
+      "goal suit"; "I'll pay N" / "I'll sell for N" instead of Bid / Offer; "Buy · N, Juno is
+      selling" on quote buttons; results explain why the prize suit was the prize
+- [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
+      on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
+      buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
+
+## In progress
+
+- [ ] Web launch: the game is built and published privately. Still open: making it public
+      (share it from the artifact page, or deploy `web/` to a static host; the user has not
+      yet chosen a host or domain).
+
+## To do
+
+### Web
+- [ ] Port the stall-trader wording and the practice round to Android and iOS (web only today)
+- [ ] Choose public hosting (artifact share link, or Netlify / Vercel / Cloudflare Pages /
+      GitHub Pages) and a domain
+- [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
+- [ ] Privacy policy page before promoting it publicly
+- [ ] Optional: installable PWA (manifest, offline cache)
+
+### First build of the native apps (blocked until Xcode and Android Studio are installed)
+- [ ] Install Xcode 16+ and Android Studio (user)
+- [ ] First Android build; fix compile errors in the Compose screens
+- [ ] Run `./gradlew test` on this machine and confirm the engine test passes
+- [ ] First iOS build; fix compile errors in the SwiftUI screens
+- [ ] Run both apps on simulator / emulator and play through every screen
+- [ ] Port the engine simulation test to iOS (only Android has a test target)
+
+### Before the stores (user actions)
+- [ ] Google Play developer account (US$25 one-time) and Apple Developer Program (US$99/year)
+- [ ] Own app id / bundle id replacing `com.pipandswap.app` (in `android/app/build.gradle.kts`,
+      `ios/project.yml` and Xcode)
+- [ ] Android upload keystore and release `signingConfig`
+- [ ] Privacy policy web page
+- [ ] Store listing: screenshots, description, age rating answers (families / kids rules
+      apply because of Kids Zone; no ads or tracking there)
+- [ ] Trademark check for the name "Pip & Swap"; short legal consult before launch
+
+### Later / known limits of v0.1
+- [ ] Cloud accounts: replace `ProfileStore` with Firebase Auth (needs a Firebase project,
+      `google-services.json` and `GoogleService-Info.plist`)
+- [ ] Online multiplayer (bots only today)
+- [ ] Studio-quality kids art, animation, music and recorded voices
+- [ ] Languages other than English
+- [ ] Tablet layout and landscape
+- [ ] Put the project under git
+
+## Decisions and constraints
+
+- Player-facing language (user feedback 2026-12-13: the game was confusing, "who was I, how
+  was I trading?"): the player is a market stall trader; avoid trading jargon such as bid,
+  offer, quote, goal suit in the interface. Engine code and its messages keep the old terms.
+
+- Name: **Pip & Swap**, chosen by the user on 2026-12-13 to replace Giggie, which was one
+  letter from Figgie (Jane Street's card game, whose rules this game follows almost exactly).
+  Identifier form is `PipAndSwap` / `pipandswap`; app id `com.pipandswap.app`. Trademark
+  availability of the new name has not been checked.
+- Pip (blue, pointy ears) is the lead mascot: logo, home screen, app icons, favicon. Giggi
+  still gives the clues in Kids Zone, and "Giggle Market" / "Giggle Fruit" keep their names.
+- The rules are Figgie's rules with original names, art, text and code. Game mechanics are
+  generally not protected by copyright, but this is not legal advice; credit or a legal
+  check before a public launch is still open.
+
+- Two native codebases plus a dependency-free web app, no cross-platform framework. Keep the
+  three engines behaviourally identical.
+- Web was added on 2026-12-13 because the Play Store and App Store are not ready (no
+  toolchains, no developer accounts). Web is the launch channel for now.
+- Web accounts are device-local like the native ones: stored in the browser's localStorage,
+  password kept only as a salted PBKDF2 hash, nothing sent to a server. Needs https.
+- The live round redraws only the page regions whose markup changed (`data-region` in
+  `app.js`), so a click that lands during the once-a-second tick is not lost. Keep buttons
+  out of regions that change every second.
+- Engine code stays pure (no UI or platform imports) so it can be simulated and tested.
+- Kids Zone must stay free of accounts, data collection, ads and tracking.
+- Game mechanics follow a well-known public card game; all names, art, text and code are
+  original and must stay that way.
+
+## Session log
+
+- 2026-12-13: Created this file from the existing README and source tree. Confirmed that
+  Xcode, Android Studio, the Android SDK and Java are all absent on this Mac. No code changes.
+- 2026-12-13: User asked to launch on the web since the stores are not ready. Built `web/`
+  (engine port, all screens, Kids Zone), tested it, published it as a private Claude artifact,
+  added VS Code tasks and README section. Public hosting not yet chosen.
+- 2026-12-13: Renamed Giggie to Pip & Swap everywhere: display names, Android package
+  (`com.pipandswap.app`, source folders moved), iOS project and folder (`ios/PipAndSwap`,
+  `PipAndSwap.xcodeproj`), web app, docs, VS Code tasks. Pip made lead mascot; app icons,
+  launcher vector and favicon redrawn as Pip. Web engine test and browser walkthrough pass
+  after the rename. Artifact republished under the new title. Native projects still uncompiled,
+  so the rename there is unverified by a build.
+- 2026-12-13: User found the game confusing. Added stall-trader framing, plainer labels and a
+  guided practice round to the web app; walkthrough test extended to cover it (55 checks pass);
+  artifact republished. Native apps not updated.

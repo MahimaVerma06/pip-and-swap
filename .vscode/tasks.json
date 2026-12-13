@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Web: play locally (http://localhost:8080)",
+      "type": "shell",
+      "command": "python3 -m http.server 8080",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Web: run engine tests",
+      "type": "shell",
+      "command": "node engine.test.js",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: run engine tests",
+      "type": "shell",
+      "command": "chmod +x gradlew && ./gradlew test",
+      "options": { "cwd": "${workspaceFolder}/android" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: build debug APK",
+      "type": "shell",
+      "command": "chmod +x gradlew && ./gradlew assembleDebug",
+      "options": { "cwd": "${workspaceFolder}/android" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: install on connected phone/emulator",
+      "type": "shell",
+      "command": "chmod +x gradlew && ./gradlew installDebug",
+      "options": { "cwd": "${workspaceFolder}/android" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: build release bundle (.aab for Play Store)",
+      "type": "shell",
+      "command": "chmod +x gradlew && ./gradlew bundleRelease",
+      "options": { "cwd": "${workspaceFolder}/android" },
+      "problemMatcher": []
+    },
+    {
+      "label": "iOS: build for simulator",
+      "type": "shell",
+      "command": "xcodebuild -project PipAndSwap.xcodeproj -scheme PipAndSwap -sdk iphonesimulator -configuration Debug build",
+      "options": { "cwd": "${workspaceFolder}/ios" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "iOS: open in Xcode",
+      "type": "shell",
+      "command": "open PipAndSwap.xcodeproj",
+      "options": { "cwd": "${workspaceFolder}/ios" },
+      "problemMatcher": []
+    }
+  ]
+}
