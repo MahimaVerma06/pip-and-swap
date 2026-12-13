@@ -9,6 +9,39 @@ log, and keep "Current state" true. Never leave it stale at the end of a session
 
 Last updated: 2026-12-13
 
+## Progress summary (as of 2026-12-13)
+
+Read this first; details are in the sections below.
+
+1. **Start of day:** project was "Giggie", two native apps (Android, iOS) fully written but
+   never compiled. No toolchains on this Mac, no git, no playable build.
+2. **Web version built.** Stores were not ready, so the whole game was ported to a plain
+   web app in `web/` (engine, bots, every screen, Kids Zone). It is the only playable version.
+3. **Renamed to Pip & Swap.** Giggie was one letter from Figgie, whose rules the game uses.
+   Pip became the lead mascot; icons redrawn.
+4. **Made easier to understand.** User found it confusing, so the player is now a market
+   stall trader, trading jargon was replaced with plain words, and a guided practice round
+   teaches the game in seven steps.
+5. **Version 1.0 kept.** Git started; tag `v1.0.0` is the first version the user approved.
+6. **Coins added (v1.1.0).** Winning pays play coins, redeemable in the game's prize stall
+   for hats for Pip and stall colours.
+7. **Public.** The game is live for anyone at https://mahimaverma06.github.io/pip-and-swap/
+   (GitHub Pages, deployed 2026-12-13 at the user's request). A private copy is also a Claude
+   artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
+
+**Waiting on the user**
+- Confirm that in-game-only coins are what was meant by "redeemable".
+- Install Xcode and Android Studio so the native apps can be built.
+
+**Biggest open risks now that it is public**
+- Rules are Figgie's; "Pip & Swap" trademark unchecked; no legal review.
+- No privacy policy page; never tried on a real phone.
+- Android and iOS are behind the web app: old wording, no practice round, no coins, never built.
+
+**How it was tested:** `node web/engine.test.js` (2,000 simulated games) plus a headless
+Chrome walkthrough of every screen (67 checks, all passing at v1.1.0). The walkthrough script
+was a temporary file and is not in the repository; rebuild it if needed.
+
 ## What Pip & Swap is
 
 Formerly named Giggie (renamed 2026-12-13). The project folder on disk is still
@@ -25,7 +58,8 @@ apps with the same screens and the same rules engine, written once per platform:
 | `ios/` | iOS 16+, iPhone portrait only | Swift 5, SwiftUI |
 
 App id / bundle id: `com.pipandswap.app` (placeholder, must be replaced before publishing).
-Version: 0.1.0 (versionCode / build 1). `README.md` holds the user-facing overview and rules.
+Web version: 1.1.0. Native version: 0.1.0 (versionCode / build 1). `README.md` holds the
+user-facing overview and rules.
 
 ### Rules (grown-up game)
 
@@ -66,12 +100,14 @@ store-icon-512.png                         store listing icon
 ```
 
 Any rules or screen change must be made on all three platforms. The Kotlin engine is the
-reference; `web/engine.js` follows it line for line.
+reference; `web/engine.js` follows it line for line. The web app is currently ahead of the
+native apps (wording, practice round, coins); see To do.
 
 ## Commands
 
 - Web, play locally: `cd web && python3 -m http.server 8080`, open http://localhost:8080
 - Web engine tests: `node web/engine.test.js`
+- Web, publish to the public site: `./deploy-web.sh` (runs the engine test, then pushes)
 - Android engine tests: `cd android && ./gradlew test`
 - Android debug APK: `cd android && ./gradlew assembleDebug`
 - Android install: `cd android && ./gradlew installDebug`
@@ -81,16 +117,20 @@ reference; `web/engine.js` follows it line for line.
 
 ## Current state (verified 2026-12-13)
 
-- **The web app works and is the only playable version.** It is published as a private
-  Claude artifact (visible to the owner only until shared from its page on claude.ai):
-  https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
-  (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the four `web/` files after changes).
-  It is not yet on a public host or custom domain.
+- **The web app works and is the only playable version.**
+  - Public site: https://mahimaverma06.github.io/pip-and-swap/ served by GitHub Pages from
+    the public repository `MahimaVerma06/pip-and-swap` (branch `main`, root). That repository
+    holds only `index.html`, `styles.css`, `engine.js`, `app.js`, a short README and
+    `.nojekyll`. Redeploy with `./deploy-web.sh` after any change to `web/`.
+  - Private Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
+    (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the four `web/` files after changes).
+  - After a web change, update both, or the two copies drift.
 - All v0.1 native code is written for both platforms. **Neither native app has ever been compiled.**
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
   no Java runtime, so no build or test can run here yet. `android/local.properties` does
   not exist.
-- The folder is a local git repository (branch `main`, tags `v1.0.0`, `v1.1.0`). No remote.
+- The folder is a local git repository (branch `main`, tags `v1.0.0`, `v1.1.0`). No remote;
+  the public site repository is separate and written only by `deploy-web.sh`.
 - No TODO / FIXME markers in the source.
 
 ## Versions
@@ -132,28 +172,24 @@ reference; `web/engine.js` follows it line for line.
       10 coins + 1 per 10 chips of profit; first finished practice round pays 5. Coins are
       spent at the prize stall on hats for Pip (15 / 40 / 80) and stall colours (25 each).
       Wallet is per account, or per browser for guests. `PRIZES` and `store.redeem` in `web/app.js`
+- [x] Web: public launch on GitHub Pages (2026-12-13), verified loading in Chrome over https
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
 
 ## In progress
 
-- [ ] Web launch: the game is built and published privately. Still open: making it public
-      (share it from the artifact page, or deploy `web/` to a static host; the user has not
-      yet chosen a host or domain).
+- [ ] Nothing active. Web launch finished 2026-12-13.
 
 ## To do
 
 ### Web
-- [ ] Make it public: only the user can do this (artifact page on claude.ai > Share), or
-      approve a deploy to a public host such as GitHub Pages
 - [ ] If coins should ever be redeemable for anything real (vouchers, goods, money): needs a
       server-side ledger and accounts, plus legal review (prize/gambling rules, children).
       Today coins live in the browser and can be edited by the player
 - [ ] Port coins and the prize stall to Android and iOS
 - [ ] Port the stall-trader wording and the practice round to Android and iOS (web only today)
-- [ ] Choose public hosting (artifact share link, or Netlify / Vercel / Cloudflare Pages /
-      GitHub Pages) and a domain
+- [ ] Optional: own domain
 - [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
 - [ ] Privacy policy page before promoting it publicly
 - [ ] Optional: installable PWA (manifest, offline cache)
@@ -190,13 +226,15 @@ reference; `web/engine.js` follows it line for line.
   redeemable only inside the game for looks. Claude's choice, not confirmed by the user:
   no cash value, no purchase with real money, no coins in Kids Zone. Reason: no server, and
   real-value prizes in a staking game with a kids area raise gambling and child-safety rules.
-- Git: repository started 2026-12-13 at the user's request to keep a first version. Local
-  only, no remote.
-
+- Git: repository started 2026-12-13 at the user's request to keep a first version. The full
+  project repository is local only, with no remote. Do not push it: it holds these notes and
+  the unbuilt native apps.
+- Public hosting: only the built web files go to the public repository, through
+  `deploy-web.sh`, committed with GitHub's no-reply address so no personal email is exposed.
+  Claude's choice: narrower than the "full source" repository first offered to the user.
 - Player-facing language (user feedback 2026-12-13: the game was confusing, "who was I, how
   was I trading?"): the player is a market stall trader; avoid trading jargon such as bid,
   offer, quote, goal suit in the interface. Engine code and its messages keep the old terms.
-
 - Name: **Pip & Swap**, chosen by the user on 2026-12-13 to replace Giggie, which was one
   letter from Figgie (Jane Street's card game, whose rules this game follows almost exactly).
   Identifier form is `PipAndSwap` / `pipandswap`; app id `com.pipandswap.app`. Trademark
@@ -206,7 +244,6 @@ reference; `web/engine.js` follows it line for line.
 - The rules are Figgie's rules with original names, art, text and code. Game mechanics are
   generally not protected by copyright, but this is not legal advice; credit or a legal
   check before a public launch is still open.
-
 - Two native codebases plus a dependency-free web app, no cross-platform framework. Keep the
   three engines behaviourally identical.
 - Web was added on 2026-12-13 because the Play Store and App Store are not ready (no
@@ -241,3 +278,8 @@ reference; `web/engine.js` follows it line for line.
   redeemable coins. Started git and tagged v1.0.0; added coins and prize stall (v1.1.0);
   walkthrough test now 67 checks, all pass; artifact republished. Making it public is left
   to the user: Claude cannot change who can see the artifact.
+- 2026-12-13: User asked for the progress so far to be recorded here. Added the Progress
+  summary section at the top and tidied stale lines.
+- 2026-12-13: User approved a GitHub deploy. Added `deploy-web.sh`, created public repository
+  `MahimaVerma06/pip-and-swap`, turned on GitHub Pages. Site verified live (all four files
+  return 200, welcome screen renders in headless Chrome). Changes committed locally the same day.

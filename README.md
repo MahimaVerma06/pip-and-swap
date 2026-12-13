@@ -48,6 +48,8 @@ the rest of the pot.
 ## Run it
 
 ### Web
+- **Play online:** https://mahimaverma06.github.io/pip-and-swap/
+- Publish changes to that site: `./deploy-web.sh`
 - Winning a round earns play coins, spent at the in-game prize stall on hats for Pip and stall
   colours. Coins have no cash value and are saved in the player's browser.
 - New players: Home > "Practice round" is a one-minute guided round with no clock.
