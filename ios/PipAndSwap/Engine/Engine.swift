@@ -83,6 +83,14 @@ enum ActionResult {
     case rejected(String)
 }
 
+/// A fixed deal, used by the practice round: the big suit, the small suit and every hand
+/// (hands are in suit order: Ember, Sun, Wave, Leaf).
+struct Deal {
+    let twelve: Suit
+    let eight: Suit
+    let hands: [[Int]]
+}
+
 final class Game {
     static let startChips = 350
     static let ante = 50
@@ -101,23 +109,29 @@ final class Game {
     private(set) var finished = false
     private(set) var payouts: [Payout] = []
 
-    init(names: [String], roundSeconds: Int = 240) {
+    init(names: [String], roundSeconds: Int = 240, deal: Deal? = nil) {
         precondition(names.count == 4, "Pip & Swap v1 is a 4-player game")
         players = names.enumerated().map { Player(id: $0.offset, name: $0.element, chips: Game.startChips - Game.ante) }
         pot = Game.ante * names.count
         secondsLeft = roundSeconds
-        let twelve = Suit.allCases.randomElement()!
-        let eight = Suit.allCases.filter { $0 != twelve }.randomElement()!
+        let twelve = deal?.twelve ?? Suit.allCases.randomElement()!
+        let eight = deal?.eight ?? Suit.allCases.filter { $0 != twelve }.randomElement()!
         goal = twelve.partner
         deckCounts[twelve.rawValue] = 12
         deckCounts[eight.rawValue] = 8
-        var deck: [Suit] = []
-        for s in Suit.allCases {
-            deck.append(contentsOf: [Suit](repeating: s, count: deckCounts[s.rawValue]))
-        }
-        deck.shuffle()
-        for (i, s) in deck.enumerated() {
-            players[i % 4].hand[s.rawValue] += 1
+        if let deal = deal {
+            for (i, hand) in deal.hands.enumerated() {
+                players[i].hand = hand
+            }
+        } else {
+            var deck: [Suit] = []
+            for s in Suit.allCases {
+                deck.append(contentsOf: [Suit](repeating: s, count: deckCounts[s.rawValue]))
+            }
+            deck.shuffle()
+            for (i, s) in deck.enumerated() {
+                players[i % 4].hand[s.rawValue] += 1
+            }
         }
     }
 

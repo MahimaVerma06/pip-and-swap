@@ -2,11 +2,13 @@ import SwiftUI
 
 /// Pip & Swap's original characters, drawn in code (no image files).
 /// ears: 0 = round (Giggi), 1 = long (Momo), 2 = pointy (Pip), 3 = antenna (Bubbles)
+/// hat: "" (none), "party", "top" or "crown": prizes from the prize stall, worn by Pip
 struct Mascot: View {
     let color: Color
     var size: CGFloat = 96
     var ears: Int = 0
     var bounce: Bool = true
+    var hat: String = ""
 
     @State private var hop = false
     @State private var blink: CGFloat = 1
@@ -70,6 +72,43 @@ struct Mascot: View {
             smile.move(to: CGPoint(x: w * 0.41, y: w * 0.64))
             smile.addQuadCurve(to: CGPoint(x: w * 0.59, y: w * 0.64), control: CGPoint(x: w * 0.5, y: w * 0.73))
             ctx.stroke(smile, with: .color(ink), style: StrokeStyle(lineWidth: w * 0.03, lineCap: .round))
+            let rose = Color(hex: 0xFF6B8B)
+            let gold = Color(hex: 0xFFC53D)
+            func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> Path {
+                Path(CGRect(x: w * x, y: w * y, width: w * width, height: w * height))
+            }
+            switch hat {
+            case "party":
+                var cone = Path()
+                cone.move(to: CGPoint(x: w * 0.39, y: w * 0.23))
+                cone.addLine(to: CGPoint(x: w * 0.50, y: w * 0.03))
+                cone.addLine(to: CGPoint(x: w * 0.61, y: w * 0.23))
+                cone.closeSubpath()
+                ctx.fill(cone, with: .color(rose))
+                var stripe = Path()
+                stripe.move(to: CGPoint(x: w * 0.435, y: w * 0.15))
+                stripe.addLine(to: CGPoint(x: w * 0.565, y: w * 0.15))
+                ctx.stroke(stripe, with: .color(.white), lineWidth: w * 0.025)
+                ctx.fill(circle(0.50, 0.035, 0.035), with: .color(gold))
+            case "top":
+                ctx.fill(rect(0.38, 0.01, 0.24, 0.19), with: .color(ink))
+                ctx.fill(rect(0.38, 0.13, 0.24, 0.05), with: .color(rose))
+                ctx.fill(rect(0.31, 0.19, 0.38, 0.05), with: .color(ink))
+            case "crown":
+                var crown = Path()
+                crown.move(to: CGPoint(x: w * 0.35, y: w * 0.23))
+                crown.addLine(to: CGPoint(x: w * 0.35, y: w * 0.05))
+                crown.addLine(to: CGPoint(x: w * 0.43, y: w * 0.13))
+                crown.addLine(to: CGPoint(x: w * 0.50, y: w * 0.02))
+                crown.addLine(to: CGPoint(x: w * 0.57, y: w * 0.13))
+                crown.addLine(to: CGPoint(x: w * 0.65, y: w * 0.05))
+                crown.addLine(to: CGPoint(x: w * 0.65, y: w * 0.23))
+                crown.closeSubpath()
+                ctx.fill(crown, with: .color(gold))
+                ctx.fill(circle(0.50, 0.16, 0.025), with: .color(rose))
+            default:
+                break
+            }
         }
         .frame(width: size, height: size)
         .offset(y: bounce && hop ? -size * 0.08 : 0)
@@ -91,11 +130,13 @@ struct Mascot: View {
 
 /// cast: 0 Giggi, 1 Momo, 2 Pip, 3 Bubbles
 struct CastMascot: View {
+    @EnvironmentObject var model: AppModel
     let who: Int
     var size: CGFloat = 96
 
     var body: some View {
         let colors = [G.giggi, G.momo, G.pip, G.bubbles]
-        Mascot(color: colors[min(max(who, 0), 3)], size: size, ears: who)
+        // Pip wears whatever hat the player has in use.
+        Mascot(color: colors[min(max(who, 0), 3)], size: size, ears: who, hat: who == 2 ? model.hat : "")
     }
 }

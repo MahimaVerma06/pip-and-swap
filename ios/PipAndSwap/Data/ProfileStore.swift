@@ -10,6 +10,16 @@ struct Profile {
     let bestNet: Int
 }
 
+/// Play coins and prizes. One per account, plus one on the device for guests.
+private struct Wallet: Codable {
+    var coins = 0
+    var owned: [String] = []
+    var stall = "gold"
+    var hat = ""
+    /// One-off rewards already given, for example "practiceReward".
+    var flags: [String] = []
+}
+
 private struct StoredUser: Codable {
     var name: String
     var salt: String
@@ -18,6 +28,7 @@ private struct StoredUser: Codable {
     var wins = 0
     var totalNet = 0
     var bestNet = 0
+    var wallet: Wallet?
 }
 
 /// v1 account storage: everything stays on this device (UserDefaults).
@@ -96,6 +107,73 @@ final class ProfileStore {
         u.totalNet += net
         all[email] = u
         save(all)
+    }
+
+    // Play coins and prizes belong to the signed-in account, or to this phone for guests.
+    private func readWallet() -> Wallet {
+        if let email = defaults.string(forKey: "session"), let u = users()[email] {
+            return u.wallet ?? Wallet()
+        }
+        if let data = defaults.data(forKey: "guest"), let w = try? JSONDecoder().decode(Wallet.self, from: data) {
+            return w
+        }
+        return Wallet()
+    }
+
+    private func writeWallet(_ wallet: Wallet) {
+        if let email = defaults.string(forKey: "session") {
+            var all = users()
+            if var u = all[email] {
+                u.wallet = wallet
+                all[email] = u
+                save(all)
+                return
+            }
+        }
+        if let data = try? JSONEncoder().encode(wallet) {
+            defaults.set(data, forKey: "guest")
+        }
+    }
+
+    func coins() -> Int { readWallet().coins }
+
+    func addCoins(_ n: Int) {
+        var w = readWallet()
+        w.coins += n
+        writeWallet(w)
+    }
+
+    func owned() -> [String] { readWallet().owned }
+
+    func stall() -> String { readWallet().stall }
+
+    func hat() -> String { readWallet().hat }
+
+    /// Spend coins on a prize. Returns false when the balance is too low.
+    func redeem(id: String, price: Int) -> Bool {
+        var w = readWallet()
+        if w.owned.contains(id) { return true }
+        if w.coins < price { return false }
+        w.coins -= price
+        w.owned.append(id)
+        writeWallet(w)
+        return true
+    }
+
+    /// Put a hat on Pip or pick a stall colour. kind is "hat" or "stall".
+    func use(kind: String, value: String) {
+        var w = readWallet()
+        if kind == "hat" { w.hat = value } else if kind == "stall" { w.stall = value }
+        writeWallet(w)
+    }
+
+    /// True the first time it is called for a given one-off reward.
+    func once(_ flag: String) -> Bool {
+        var w = readWallet()
+        if w.flags.contains(flag) { return false }
+        w.flags.append(flag)
+        writeWallet(w)
+        return true
     }
 
     // Kids Zone keeps no personal data: just stars and stickers on this device.

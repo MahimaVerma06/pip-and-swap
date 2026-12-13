@@ -39,7 +39,7 @@ fun WelcomeScreen(onSignIn: () -> Unit, onSignUp: () -> Unit, onGuest: () -> Uni
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Mascot(GColors.Momo, dp = 64.dp, ears = 1)
-            Mascot(GColors.Pip, dp = 110.dp, ears = 2)
+            Mascot(GColors.Pip, dp = 110.dp, ears = 2, hat = Look.hat)
             Mascot(GColors.Giggi, dp = 64.dp, ears = 0)
         }
         Spacer(Modifier.height(12.dp))
@@ -58,6 +58,7 @@ fun WelcomeScreen(onSignIn: () -> Unit, onSignUp: () -> Unit, onGuest: () -> Uni
         BigButton("🎈 Kids Zone", onKids, color = GColors.Rose, textColor = Color.White)
         Spacer(Modifier.height(8.dp))
         Text("Kids Zone needs no account and collects no data.", color = GColors.Dim, fontSize = 12.sp)
+        PrivacyLink()
     }
 }
 
@@ -75,6 +76,7 @@ fun SignInScreen(onSubmit: (email: String, password: String) -> String?, onBack:
             "Accounts in this version live only on this phone.",
             color = GColors.Dim, fontSize = 12.sp,
         )
+        PrivacyLink()
     }
 }
 
@@ -105,6 +107,11 @@ fun SignUpScreen(onSubmit: (name: String, email: String, password: String) -> St
             },
             color = GColors.Mint,
         )
+        Text(
+            "Your account is saved only on this phone. Nothing is sent to a server.",
+            color = GColors.Dim, fontSize = 12.sp,
+        )
+        PrivacyLink()
     }
 }
 

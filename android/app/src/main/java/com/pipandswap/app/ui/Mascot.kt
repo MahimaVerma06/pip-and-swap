@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Pip & Swap's original characters, drawn in code (no image files).
  * ears: 0 = round (Giggi), 1 = long (Momo), 2 = pointy (Pip), 3 = antenna (Bubbles)
+ * hat: "" (none), "party", "top" or "crown": prizes from the prize stall, worn by Pip
  */
 @Composable
 fun Mascot(
@@ -33,6 +34,7 @@ fun Mascot(
     dp: Dp = 96.dp,
     ears: Int = 0,
     bounce: Boolean = true,
+    hat: String = "",
 ) {
     val t = rememberInfiniteTransition(label = "mascot")
     val hop by t.animateFloat(
@@ -107,5 +109,29 @@ fun Mascot(
             size = Size(w * 0.20f, w * 0.14f),
             style = Stroke(width = w * 0.03f, cap = StrokeCap.Round),
         )
+        when (hat) {
+            "party" -> {
+                val cone = Path().apply {
+                    moveTo(w * 0.39f, w * 0.23f); lineTo(w * 0.50f, w * 0.03f); lineTo(w * 0.61f, w * 0.23f); close()
+                }
+                drawPath(cone, Color(0xFFFF6B8B))
+                drawLine(Color.White, Offset(w * 0.435f, w * 0.15f), Offset(w * 0.565f, w * 0.15f), strokeWidth = w * 0.025f)
+                drawCircle(Color(0xFFFFC53D), w * 0.035f, Offset(w * 0.50f, w * 0.035f))
+            }
+            "top" -> {
+                drawRect(ink, Offset(w * 0.38f, w * 0.01f), Size(w * 0.24f, w * 0.19f))
+                drawRect(Color(0xFFFF6B8B), Offset(w * 0.38f, w * 0.13f), Size(w * 0.24f, w * 0.05f))
+                drawRect(ink, Offset(w * 0.31f, w * 0.19f), Size(w * 0.38f, w * 0.05f))
+            }
+            "crown" -> {
+                val crown = Path().apply {
+                    moveTo(w * 0.35f, w * 0.23f); lineTo(w * 0.35f, w * 0.05f); lineTo(w * 0.43f, w * 0.13f)
+                    lineTo(w * 0.50f, w * 0.02f); lineTo(w * 0.57f, w * 0.13f); lineTo(w * 0.65f, w * 0.05f)
+                    lineTo(w * 0.65f, w * 0.23f); close()
+                }
+                drawPath(crown, Color(0xFFFFC53D))
+                drawCircle(Color(0xFFFF6B8B), w * 0.025f, Offset(w * 0.50f, w * 0.16f))
+            }
+        }
     }
 }

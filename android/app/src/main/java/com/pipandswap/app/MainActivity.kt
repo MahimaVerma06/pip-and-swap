@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +35,10 @@ import com.pipandswap.app.ui.GameScreen
 import com.pipandswap.app.ui.PipAndSwapTheme
 import com.pipandswap.app.ui.HomeScreen
 import com.pipandswap.app.ui.HowToScreen
+import com.pipandswap.app.ui.Look
+import com.pipandswap.app.ui.PRACTICE_COINS
+import com.pipandswap.app.ui.PrizeStallScreen
+import com.pipandswap.app.ui.coinsFor
 import com.pipandswap.app.ui.ProfileScreen
 import com.pipandswap.app.ui.SignInScreen
 import com.pipandswap.app.ui.SignUpScreen
@@ -47,7 +53,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Screen(val kids: Boolean = false) {
-    WELCOME, SIGN_IN, SIGN_UP, HOME, GAME, HOW_TO, PROFILE,
+    WELCOME, SIGN_IN, SIGN_UP, HOME, GAME, HOW_TO, PROFILE, SHOP,
     KIDS_HOME(true), KIDS_GAME(true), KIDS_STORY(true), KIDS_SONG(true), KIDS_STICKERS(true), PARENT_GATE(true),
 }
 
@@ -63,6 +69,19 @@ fun PipAndSwapApp() {
     var screen by rememberSaveable { mutableStateOf(if (store.current() != null) Screen.HOME else Screen.WELCOME) }
     var roundSeconds by rememberSaveable { mutableIntStateOf(240) }
     var kidsVersion by remember { mutableIntStateOf(0) }
+    var practice by rememberSaveable { mutableStateOf(false) }
+    var coins by remember { mutableIntStateOf(store.coins()) }
+    var ownedPrizes by remember { mutableStateOf(store.owned()) }
+
+    // The wallet belongs to the signed-in account (or the guest), so re-read it whenever
+    // the account changes or coins are earned or spent.
+    fun syncWallet() {
+        coins = store.coins()
+        ownedPrizes = store.owned()
+        Look.stall = store.stall()
+        Look.hat = store.hat()
+    }
+    LaunchedEffect(Unit) { syncWallet() }
 
     val grownUpRoot = if (profile != null || guest) Screen.HOME else Screen.WELCOME
 
@@ -70,7 +89,7 @@ fun PipAndSwapApp() {
         speaker.stop()
         screen = when (screen) {
             Screen.SIGN_IN, Screen.SIGN_UP -> Screen.WELCOME
-            Screen.GAME, Screen.HOW_TO, Screen.PROFILE -> Screen.HOME
+            Screen.GAME, Screen.HOW_TO, Screen.PROFILE, Screen.SHOP -> Screen.HOME
             Screen.KIDS_HOME -> Screen.PARENT_GATE
             Screen.PARENT_GATE, Screen.KIDS_GAME, Screen.KIDS_STORY, Screen.KIDS_SONG, Screen.KIDS_STICKERS -> Screen.KIDS_HOME
             else -> screen
@@ -91,7 +110,7 @@ fun PipAndSwapApp() {
                 Screen.SIGN_IN -> SignInScreen(
                     onSubmit = { email, pw ->
                         val err = store.signIn(email, pw)
-                        if (err == null) { profile = store.current(); screen = Screen.HOME }
+                        if (err == null) { profile = store.current(); syncWallet(); screen = Screen.HOME }
                         err
                     },
                     onBack = { back() },
@@ -99,35 +118,71 @@ fun PipAndSwapApp() {
                 Screen.SIGN_UP -> SignUpScreen(
                     onSubmit = { name, email, pw ->
                         val err = store.signUp(name, email, pw)
-                        if (err == null) { profile = store.current(); screen = Screen.HOME }
+                        if (err == null) { profile = store.current(); syncWallet(); screen = Screen.HOME }
                         err
                     },
                     onBack = { back() },
                 )
                 Screen.HOME -> HomeScreen(
                     name = profile?.name ?: "Guest",
-                    onPlay = { secs -> roundSeconds = secs; screen = Screen.GAME },
+                    coins = coins,
+                    onPlay = { secs -> practice = false; roundSeconds = secs; screen = Screen.GAME },
+                    onPractice = { practice = true; screen = Screen.GAME },
+                    onShop = { screen = Screen.SHOP },
                     onHowTo = { screen = Screen.HOW_TO },
                     onProfile = { screen = Screen.PROFILE },
                     onKids = { screen = Screen.KIDS_HOME },
                 )
-                Screen.GAME -> GameScreen(
-                    playerName = profile?.name ?: "You",
-                    roundSeconds = roundSeconds,
-                    onFinished = { net, won ->
-                        store.recordGame(net, won)
-                        profile = store.current()
-                    },
-                    onExit = { back() },
+                // key(practice): leaving the practice round for a real one starts a fresh screen.
+                Screen.GAME -> key(practice) {
+                    GameScreen(
+                        playerName = profile?.name ?: "You",
+                        roundSeconds = roundSeconds,
+                        practice = practice,
+                        onFinished = { net, won ->
+                            store.recordGame(net, won)
+                            profile = store.current()
+                            val earned = coinsFor(net, won)
+                            if (earned > 0) store.addCoins(earned)
+                            syncWallet()
+                            earned
+                        },
+                        onPracticeFinished = {
+                            val earned = if (store.once("practiceReward")) PRACTICE_COINS else 0
+                            if (earned > 0) store.addCoins(earned)
+                            syncWallet()
+                            earned
+                        },
+                        onPlayReal = { roundSeconds = 240; practice = false },
+                        onExit = { back() },
+                    )
+                }
+                Screen.HOW_TO -> HowToScreen(
+                    onPractice = { practice = true; screen = Screen.GAME },
+                    onBack = { back() },
                 )
-                Screen.HOW_TO -> HowToScreen(onBack = { back() })
                 Screen.PROFILE -> ProfileScreen(
                     profile = profile,
+                    coins = coins,
+                    prizes = ownedPrizes.size,
                     onSignOut = {
-                        store.signOut(); profile = null; guest = false; screen = Screen.WELCOME
+                        store.signOut(); profile = null; guest = false; syncWallet(); screen = Screen.WELCOME
                     },
                     onDelete = {
-                        store.deleteAccount(); profile = null; guest = false; screen = Screen.WELCOME
+                        store.deleteAccount(); profile = null; guest = false; syncWallet(); screen = Screen.WELCOME
+                    },
+                    onBack = { back() },
+                )
+                Screen.SHOP -> PrizeStallScreen(
+                    coins = coins,
+                    owns = { it in ownedPrizes },
+                    onRedeem = { prize ->
+                        if (store.redeem(prize.id, prize.price)) store.use(prize.kind, prize.value)
+                        syncWallet()
+                    },
+                    onUse = { kind, value ->
+                        store.use(kind, value)
+                        syncWallet()
                     },
                     onBack = { back() },
                 )

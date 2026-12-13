@@ -50,10 +50,14 @@ sealed class ActionResult {
     data class Rejected(val reason: String) : ActionResult()
 }
 
+/** A fixed deal, used by the practice round: the big suit, the small suit and every hand. */
+class Deal(val twelve: Suit, val eight: Suit, val hands: List<IntArray>)
+
 class Game(
     names: List<String>,
     val roundSeconds: Int = 240,
     private val rng: Random = Random.Default,
+    deal: Deal? = null,
 ) {
     companion object {
         const val START_CHIPS = 350
@@ -79,18 +83,22 @@ class Game(
 
     init {
         require(players.size == 4) { "Pip & Swap v1 is a 4-player game" }
-        val twelve = Suit.entries.random(rng)
-        val eight = Suit.entries.filter { it != twelve }.random(rng)
+        val twelve = deal?.twelve ?: Suit.entries.random(rng)
+        val eight = deal?.eight ?: Suit.entries.filter { it != twelve }.random(rng)
         goal = twelve.partner
         for (s in Suit.entries) deckCounts[s.ordinal] = when (s) {
             twelve -> 12
             eight -> 8
             else -> 10
         }
-        val deck = ArrayList<Suit>(40)
-        for (s in Suit.entries) repeat(deckCounts[s.ordinal]) { deck.add(s) }
-        deck.shuffle(rng)
-        deck.forEachIndexed { i, s -> players[i % 4].hand[s.ordinal]++ }
+        if (deal != null) {
+            deal.hands.forEachIndexed { i, hand -> hand.copyInto(players[i].hand) }
+        } else {
+            val deck = ArrayList<Suit>(40)
+            for (s in Suit.entries) repeat(deckCounts[s.ordinal]) { deck.add(s) }
+            deck.shuffle(rng)
+            deck.forEachIndexed { i, s -> players[i % 4].hand[s.ordinal]++ }
+        }
     }
 
     fun lastPrice(suit: Suit): Int? = trades.lastOrNull { it.suit == suit }?.price

@@ -89,6 +89,63 @@ class ProfileStore(context: Context) {
         saveUsers(all)
     }
 
+    // Play coins and prizes belong to the signed-in account, or to this phone for guests.
+    private fun <T> wallet(save: Boolean, block: (JSONObject) -> T): T {
+        val email = prefs.getString("session", null)
+        val all = users()
+        val user = email?.let { all.optJSONObject(it) }
+        val w = user ?: JSONObject(prefs.getString("guest", "{}") ?: "{}")
+        val result = block(w)
+        if (save) {
+            if (user != null) saveUsers(all) else prefs.edit().putString("guest", w.toString()).apply()
+        }
+        return result
+    }
+
+    private fun ownedIds(w: JSONObject): List<String> {
+        val arr = w.optJSONArray("owned") ?: return emptyList()
+        return List(arr.length()) { arr.getString(it) }
+    }
+
+    fun coins(): Int = wallet(false) { it.optInt("coins") }
+
+    fun addCoins(n: Int) {
+        wallet(true) { it.put("coins", it.optInt("coins") + n) }
+    }
+
+    fun owned(): List<String> = wallet(false) { ownedIds(it) }
+
+    fun stall(): String = wallet(false) { it.optString("stall", "gold").ifEmpty { "gold" } }
+
+    fun hat(): String = wallet(false) { it.optString("hat", "") }
+
+    /** Spend coins on a prize. Returns false when the balance is too low. */
+    fun redeem(id: String, price: Int): Boolean = wallet(true) { w ->
+        val owned = ownedIds(w)
+        when {
+            id in owned -> true
+            w.optInt("coins") < price -> false
+            else -> {
+                w.put("coins", w.optInt("coins") - price)
+                w.put("owned", JSONArray(owned + id))
+                true
+            }
+        }
+    }
+
+    /** Put a hat on Pip or pick a stall colour. kind is "hat" or "stall". */
+    fun use(kind: String, value: String) {
+        wallet(true) { it.put(kind, value) }
+    }
+
+    /** True the first time it is called for a given one-off reward. */
+    fun once(flag: String): Boolean = wallet(true) { w ->
+        if (w.optBoolean(flag)) false else {
+            w.put(flag, true)
+            true
+        }
+    }
+
     // Kids Zone keeps no personal data: just stars and stickers on this device.
     fun kidsStars(): Int = prefs.getInt("kidsStars", 0)
 

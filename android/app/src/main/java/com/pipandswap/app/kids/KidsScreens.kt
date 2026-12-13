@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.pipandswap.app.engine.FruitSwap
 import com.pipandswap.app.ui.BigButton
 import com.pipandswap.app.ui.GColors
+import com.pipandswap.app.ui.Look
 import com.pipandswap.app.ui.Mascot
 import kotlin.random.Random
 
@@ -88,7 +89,7 @@ fun CastMascot(who: Int, dp: androidx.compose.ui.unit.Dp) {
         2 -> GColors.Pip
         else -> GColors.Bubbles
     }
-    Mascot(color, dp = dp, ears = who)
+    Mascot(color, dp = dp, ears = who, hat = if (who == 2) Look.hat else "")
 }
 
 @Composable

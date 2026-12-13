@@ -44,6 +44,10 @@ the rest of the pot.
 - NOT yet compiled: the Android and iOS screens. They were written without an Android SDK or
   Xcode available, so expect a few compile fixes on the first build. Paste any error back to
   Claude and it can be fixed quickly.
+- The native apps now have the same practice round, plain wording, play coins and prize stall
+  as the web app. The Swift code was type-checked with the command-line Swift compiler (only
+  the phone-only keyboard settings could not be checked); the Kotlin code has not been checked
+  by any compiler.
 
 ## Run it
 

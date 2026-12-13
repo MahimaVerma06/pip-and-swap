@@ -7,17 +7,25 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    Mascot(color: G.pip, size: 72, ears: 2)
+                    Mascot(color: G.pip, size: 72, ears: 2, hat: model.hat)
                     VStack(alignment: .leading) {
                         Text("Hi, \(model.profile?.name ?? "Guest")!")
                             .font(.system(size: 28, weight: .bold))
                             .foregroundColor(.white)
-                        Text("Ready to trade?").foregroundColor(G.dim)
+                        Text("Your market stall is ready. Buy low, sell high.").foregroundColor(G.dim)
                     }
+                    Spacer()
+                    CoinPill(coins: model.coins)
                 }
                 .padding(.bottom, 8)
-                BigButton(title: "▶  Play  ·  4 minutes") { play(240) }
-                BigButton(title: "⚡  Quick game  ·  2 minutes", color: G.mint) { play(120) }
+                BigButton(title: "🎓  Practice round · learn in 1 minute", color: .white, textColor: G.ink) {
+                    model.startPractice()
+                }
+                BigButton(title: "▶  Play  ·  4 minutes") { model.play(seconds: 240) }
+                BigButton(title: "⚡  Quick game  ·  2 minutes", color: G.mint) { model.play(seconds: 120) }
+                BigButton(title: "🎁  Prize stall · spend your coins", color: G.cardHi, textColor: .white) {
+                    model.screen = .shop
+                }
                 BigButton(title: "How to play", color: G.cardHi, textColor: .white) { model.screen = .howTo }
                 BigButton(title: "Profile & stats", color: G.cardHi, textColor: .white) { model.screen = .profile }
                 BigButton(title: "🎈 Kids Zone", color: G.rose, textColor: .white) { model.screen = .kidsHome }
@@ -26,23 +34,19 @@ struct HomeView: View {
             .padding(24)
         }
     }
-
-    private func play(_ seconds: Int) {
-        model.roundSeconds = seconds
-        model.screen = .game
-    }
 }
 
 struct HowToView: View {
     @EnvironmentObject var model: AppModel
 
     private let steps: [(String, String)] = [
-        ("The deck", "40 cards in four suits: 🔥 Ember, ☀️ Sun, 🌊 Wave and 🍃 Leaf. One suit has 12 cards, one has 8 and two have 10. Nobody knows which is which."),
-        ("The goal suit", "Ember and Sun are the warm pair; Wave and Leaf are the cool pair. The goal suit is the partner of the 12-card suit. So if Wave has 12 cards, Leaf is the goal."),
-        ("The pot", "Four players each put 50 chips in the pot (200 total) and get 10 cards."),
-        ("Trading", "While the clock runs, anyone can Bid (offer to buy a card) or Offer (to sell one) in any suit. Tap Buy or Sell to take someone's price. Every trade clears all the markets."),
-        ("Scoring", "When time is up the goal suit is revealed. Each goal card pays 10 chips from the pot. Whoever holds the most goal cards wins the rest of the pot."),
-        ("Tip", "Count your cards. A suit you hold lots of is probably common, which makes its partner more likely to be the goal. Watch what the others are keen to buy!"),
+        ("Who you are", "You run a stall at the night market, next to three other traders: Nova, Rex and Juno. Everyone starts with 10 cards and 300 chips, after putting 50 chips each into a prize pot of 200."),
+        ("The cards", "40 cards in four suits: 🔥 Ember, ☀️ Sun, 🌊 Wave and 🍃 Leaf. One suit has 12 cards, one has 8 and two have 10. Nobody knows which is which."),
+        ("The secret prize suit", "Ember and Sun are partners; Wave and Leaf are partners. The prize suit is the partner of the 12-card suit. So if Wave is the big suit, Leaf is the prize."),
+        ("Buying and selling", "Like haggling at a market. Say what you would pay for a card, or what you would sell one for, and wait for someone to agree. Or press Buy or Sell to take another trader's price straight away. Every deal wipes all the prices off the board."),
+        ("Closing time", "When the clock runs out the prize suit is revealed. Each prize card pays 10 chips from the pot. Whoever holds the most prize cards wins the rest of the pot. All other cards pay nothing."),
+        ("Coins and prizes", "Win a real round and you earn \(winCoins) coins, plus 1 more for every 10 chips of profit. Spend them at the prize stall on hats for Pip and new colours for your stall. They are play coins: no cash value."),
+        ("Tip", "Count your cards. A suit you hold lots of is probably the big one, which makes its partner the likely prize. And watch what the others are keen to buy!"),
     ]
 
     var body: some View {
@@ -52,6 +56,9 @@ struct HowToView: View {
                 Text("How to play")
                     .font(.system(size: 30, weight: .bold))
                     .foregroundColor(.white)
+                BigButton(title: "🎓  Try a practice round", color: .white, textColor: G.ink) {
+                    model.startPractice()
+                }
                 ForEach(0..<steps.count, id: \.self) { i in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(steps[i].0)
@@ -96,6 +103,7 @@ struct ProfileView: View {
                         StatCard(label: "Total chips", value: signed(p.totalNet))
                         StatCard(label: "Best game", value: p.games == 0 ? "–" : signed(p.bestNet))
                     }
+                    wallet
                     BigButton(title: "Sign out", color: G.cardHi, textColor: .white) { model.signOut() }
                         .padding(.top, 8)
                     Button("Delete my account") { confirm = true }
@@ -104,8 +112,10 @@ struct ProfileView: View {
                 } else {
                     Text("You are playing as a guest. Create an account to keep your stats.")
                         .foregroundColor(G.dim)
+                    wallet
                     BigButton(title: "Back to welcome") { model.signOut() }
                 }
+                PrivacyLink()
             }
             .padding(24)
         }
@@ -113,7 +123,14 @@ struct ProfileView: View {
             Button("Delete", role: .destructive) { model.signOut(delete: true) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your account and stats will be removed from this phone. This cannot be undone.")
+            Text("Your account, stats, coins and prizes will be removed from this phone. This cannot be undone.")
+        }
+    }
+
+    private var wallet: some View {
+        HStack(spacing: 12) {
+            StatCard(label: "Coins", value: "\(model.coins)")
+            StatCard(label: "Prizes", value: "\(model.owned.count) of \(prizes.count)")
         }
     }
 }

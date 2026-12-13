@@ -36,11 +36,15 @@ Read this first; details are in the sections below.
     reserved.
 11. **Fonts hosted on the site.** Google Fonts removed; the page now loads nothing from any
     third-party host.
+12. **Coins, prize stall and practice round ported to Android and iOS.** Both native apps now
+    have the stall-trader wording, the seven-step practice round, play coins, the prize stall
+    (hats for Pip, stall colours) and a privacy policy link. Still never built.
 
 **Where things stand**
-- Local `main`, GitHub `main`, the live site and the artifact all match (last commit:
-  fonts hosted locally, then this summary).
-- Nothing is in progress. No request from the user is unanswered.
+- GitHub `main`, the live site and the artifact all match (last commit: fonts hosted
+  locally, then the progress summary).
+- The native port (item 12) is committed and pushed to `main` (2026-12-13).
+- Nothing is in progress.
 
 **Waiting on the user**
 - Confirm that in-game-only coins are what was meant by "redeemable".
@@ -53,8 +57,8 @@ Read this first; details are in the sections below.
 - Rules are Figgie's; "Pip & Swap" trademark unchecked; no legal review.
 - Privacy policy and licence wording are plain-language drafts, not reviewed by a lawyer.
 - Never tried on a real phone.
-- Android and iOS are behind the web app: old wording, no practice round, no coins, no
-  privacy link, never built.
+- Android and iOS have never been built. They now match the web app's features, but the
+  Kotlin code is unchecked by any compiler and neither app has run on a device.
 
 **Checklist after any change to `web/`**
 1. `node web/engine.test.js`
@@ -103,7 +107,8 @@ android/app/src/main/java/com/pipandswap/app/
   MainActivity.kt                          navigation / app shell
   engine/  Engine.kt, Bot.kt, FruitSwap.kt rules, bot traders, kids game (pure Kotlin)
   data/    ProfileStore.kt                 local accounts and stats
-  ui/      AuthScreens, HomeScreens, GameScreen, Mascot, Theme
+  ui/      AuthScreens, HomeScreens, GameScreen (also the practice round), Mascot, Theme
+           (stall palettes, `Look`), Prizes (coins, prize list, prize stall screen)
   kids/    KidsScreens.kt, Speaker.kt      Kids Zone, text-to-speech
 android/app/src/test/.../engine/EngineTest.kt   2,000-game simulation test
 
@@ -111,7 +116,8 @@ ios/PipAndSwap/
   PipAndSwapApp.swift                          navigation / app shell
   Engine/  Engine.swift, Bot.swift, FruitSwap.swift
   Data/    ProfileStore.swift
-  UI/      AuthViews, HomeViews, GameView, Mascot, Theme
+  UI/      AuthViews, HomeViews, GameView (also the practice round), Mascot, Theme
+           (stall palettes), Prizes (coins, prize list, prize stall screen)
   Kids/    KidsViews.swift, Speaker.swift
 web/
   index.html, styles.css                   page shell and look
@@ -133,8 +139,9 @@ store-icon-512.png                         store listing icon
 ```
 
 Any rules or screen change must be made on all three platforms. The Kotlin engine is the
-reference; `web/engine.js` follows it line for line. The web app is currently ahead of the
-native apps (wording, practice round, coins); see To do.
+reference; `web/engine.js` follows it line for line. Since 2026-12-13 the native apps have
+the same wording, practice round, coins and prize stall as the web app; only the web app
+has been run.
 
 ## Commands
 
@@ -161,7 +168,14 @@ native apps (wording, practice round, coins); see To do.
     (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the changed `web/` files, fonts
     included, after changes).
   - After a web change, update both, or the two copies drift.
-- All v0.1 native code is written for both platforms. **Neither native app has ever been compiled.**
+- All native code is written for both platforms, including the practice round, coins and
+  prize stall. **Neither native app has ever been built or run.**
+- Partial check available without Xcode: `xcrun swiftc -typecheck -target arm64-apple-macos14
+  $(find ios/PipAndSwap -name '*.swift')`. On 2026-12-13 the only errors were the six
+  iPhone-only keyboard lines in `UI/AuthViews.swift` (`UIKeyboardType`, `.keyboardType`),
+  which the Mac SDK cannot check and which were there before the port. The Swift engine was
+  also compiled and run: the practice script ends with the player at +83, and 2,000 random
+  deals give every player 10 cards. Nothing can check the Kotlin code on this Mac.
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
   no Java runtime, so no build or test can run here yet. `android/local.properties` does
   not exist.
@@ -219,10 +233,24 @@ native apps (wording, practice round, coins); see To do.
       on the real engine, no clock, Pip coaches seven steps: who you are, reading your hand,
       buy, sell, name a price, hold, closing. Player ends +83. Not counted in stats
 
+- [x] Android and iOS: coins, prize stall, practice round, stall-trader wording and privacy
+      link ported from the web app (2026-12-13). How it is built:
+      - Engine: `Game` takes an optional fixed `Deal` (big suit, small suit, four hands) for
+        the practice round; ordinary rounds and `EngineTest` are unchanged.
+      - Storage: a wallet (coins, owned prizes, stall colour, hat, one-off reward flags) per
+        account, or per phone for guests. Android: fields on the user's JSON object, or the
+        `guest` preference. iOS: optional `wallet` on `StoredUser` (old saves still load), or
+        the `guest` key in UserDefaults.
+      - Look: Android `Look` (Compose state) drives `GColors`; iOS `G.stall` drives the `G`
+        colours and `RootView` rebuilds the screen when `AppModel.stall` changes. Always go
+        through `syncWallet()` after earning, spending or changing account.
+      - Hats are drawn inside the mascot canvas (tip at 2% from the top, not above it as on
+        the web) because the native canvases clip.
+      - Practice script and all prices match `TUT` in `web/app.js`.
+
 ## In progress
 
-- [ ] Nothing active. Web launch, privacy policy, public repository, licence and local
-      fonts all finished 2026-12-13.
+- [ ] Nothing active.
 
 ## To do
 
@@ -230,8 +258,6 @@ native apps (wording, practice round, coins); see To do.
 - [ ] If coins should ever be redeemable for anything real (vouchers, goods, money): needs a
       server-side ledger and accounts, plus legal review (prize/gambling rules, children).
       Today coins live in the browser and can be edited by the player
-- [ ] Port coins and the prize stall to Android and iOS
-- [ ] Port the stall-trader wording and the practice round to Android and iOS (web only today)
 - [ ] Optional: own domain
 - [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
 - [ ] Privacy policy: legal review, and a contact email (today the only contact is the public
@@ -240,7 +266,8 @@ native apps (wording, practice round, coins); see To do.
 
 ### First build of the native apps (blocked until Xcode and Android Studio are installed)
 - [ ] Install Xcode 16+ and Android Studio (user)
-- [ ] First Android build; fix compile errors in the Compose screens
+- [ ] First Android build; fix compile errors in the Compose screens (the Kotlin port of
+      coins and practice has never been seen by a compiler)
 - [ ] Run `./gradlew test` on this machine and confirm the engine test passes
 - [ ] First iOS build; fix compile errors in the SwiftUI screens
 - [ ] Run both apps on simulator / emulator and play through every screen
@@ -349,3 +376,9 @@ native apps (wording, practice round, coins); see To do.
   `@font-face` rules, updated the privacy policy and `LICENSE`, redeployed, committed, pushed.
 - 2026-12-13: User asked for the progress to be recorded again. Refreshed the Progress summary
   (steps 8 to 11, current standing, open choices, post-change checklist).
+- 2026-12-13: User asked to port the coins and practice round to Android and iOS. Done on
+  both, together with the stall-trader wording, prize stall and privacy link they depend on.
+  New files `ui/Prizes.kt` and `UI/Prizes.swift`; game, home, profile, welcome, theme, mascot,
+  storage, engine and app shell edited on both. Swift type-checks apart from iPhone-only
+  keyboard lines; Swift engine runs the practice script to +83. Kotlin unchecked. Web engine
+  test still passes. Committed and pushed to `main` after the user approved.

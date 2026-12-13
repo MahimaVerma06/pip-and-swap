@@ -8,7 +8,7 @@ struct WelcomeView: View {
             VStack(spacing: 12) {
                 HStack(alignment: .bottom, spacing: 4) {
                     Mascot(color: G.momo, size: 64, ears: 1)
-                    Mascot(color: G.pip, size: 110, ears: 2)
+                    Mascot(color: G.pip, size: 110, ears: 2, hat: model.hat)
                     Mascot(color: G.giggi, size: 64, ears: 0)
                 }
                 .padding(.top, 40)
@@ -29,6 +29,7 @@ struct WelcomeView: View {
                 Text("Kids Zone needs no account and collects no data.")
                     .font(.system(size: 12))
                     .foregroundColor(G.dim)
+                PrivacyLink()
             }
             .padding(24)
         }
@@ -59,6 +60,7 @@ struct SignInView: View {
                 Text("Accounts in this version live only on this phone.")
                     .font(.system(size: 12))
                     .foregroundColor(G.dim)
+                PrivacyLink()
             }
             .padding(24)
         }
@@ -96,6 +98,10 @@ struct SignUpView: View {
                         error = "Accounts are for ages 13+. Younger players can use Kids Zone."
                     }
                 }
+                Text("Your account is saved only on this phone. Nothing is sent to a server.")
+                    .font(.system(size: 12))
+                    .foregroundColor(G.dim)
+                PrivacyLink()
             }
             .padding(24)
         }
