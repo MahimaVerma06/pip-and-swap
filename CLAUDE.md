@@ -30,7 +30,7 @@ Read this first; details are in the sections below.
    copy is also a Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
 8. **Privacy policy added.** `web/privacy.html`, written from what the code does, linked from
    welcome, sign in, sign up and profile.
-9. **Whole project made public.** https://github.com/MahimaVerma06/pip-and-swap , branch
+9. **Whole project made public.** https://github.com/pip-and-swap/pip-and-swap , branch
    `main`, with tags `v1.0.0` and `v1.1.0`. Commits use GitHub's no-reply email.
 10. **Licence added.** MIT for source code; name, characters, icons and Kids Zone stories
     reserved.
@@ -43,6 +43,10 @@ Read this first; details are in the sections below.
     username in the address, so they created the free GitHub organization `pip-and-swap` and
     the game is now at https://pip-and-swap.github.io/ . The old address forwards there.
     `robots.txt` and `sitemap.xml` added for search engines.
+14. **Source code moved into the organization (2026-12-16).** At the user's request the
+    repository was transferred to https://github.com/pip-and-swap/pip-and-swap . GitHub
+    forwards the old repository link. The old site address
+    (mahimaverma06.github.io/pip-and-swap/) no longer forwards and shows "not found".
 
 **Where things stand**
 - GitHub `main`, the live site and the artifact all match (last commit: fonts hosted
@@ -163,7 +167,7 @@ has been run.
 ## Current state (verified 2026-12-13)
 
 - **The web app works and is the only playable version.**
-  - Public repository: https://github.com/MahimaVerma06/pip-and-swap . Branch `main` is this
+  - Public repository: https://github.com/pip-and-swap/pip-and-swap . Branch `main` is this
     whole project (pushed 2026-12-13 at the user's request, including this file). Branch
     `gh-pages` now holds only pages that forward the old address
     (https://mahimaverma06.github.io/pip-and-swap/) to the new one; nothing writes to it.
@@ -399,3 +403,10 @@ has been run.
   and `web/sitemap.xml` added. Source code stays at `MahimaVerma06/pip-and-swap`. Not yet
   submitted to Google Search Console (needs the user's Google login). Buying a domain such
   as pipandswap.com was offered and not taken.
+- 2026-12-16: User asked to move the code into the organization too. Repository transferred
+  to `pip-and-swap/pip-and-swap` (tags and branches kept), local `origin` repointed, links in
+  `web/privacy.html`, README and this file updated, site redeployed. The username still
+  appears as commit author in the history (not rewritten, by the standing rule) and as
+  copyright holder in `LICENSE` (the user's earlier choice). The moved repository still has
+  Pages on for its `gh-pages` branch (GitHub refused to turn it off); it only serves the
+  forwarding pages at https://pip-and-swap.github.io/pip-and-swap/ and is harmless.
