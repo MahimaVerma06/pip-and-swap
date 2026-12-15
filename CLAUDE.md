@@ -309,8 +309,9 @@ has been run.
 
 - Licence (chosen by the user 2026-12-13): MIT for source code, brand reserved. `LICENSE`
   carves out the name, the four characters and their drawing code, icons, and Kids Zone
-  stories and song. Copyright holder is written as the GitHub handle `MahimaVerma06`; the
-  user has not asked for a real name there. The MIT grant cannot be withdrawn from copies
+  stories and song. Copyright holder is written as "Pip & Swap" with a link to the
+  organization (changed from the handle `MahimaVerma06` at the user's request, 2026-12-16).
+  "Pip & Swap" is not a registered company, so the person behind it remains the legal owner. The MIT grant cannot be withdrawn from copies
   already taken. Custom wording, not reviewed by a lawyer.
 
 - Coins (user request 2026-12-13: "digital coins that are redeemable"): built as play coins
@@ -410,3 +411,5 @@ has been run.
   copyright holder in `LICENSE` (the user's earlier choice). The moved repository still has
   Pages on for its `gh-pages` branch (GitHub refused to turn it off); it only serves the
   forwarding pages at https://pip-and-swap.github.io/pip-and-swap/ and is harmless.
+- 2026-12-16: User asked for the copyright line in `LICENSE` to read "Pip & Swap" instead of
+  their GitHub handle. Changed, committed, pushed.
