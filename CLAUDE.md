@@ -9,7 +9,7 @@ log, and keep "Current state" true. Never leave it stale at the end of a session
 
 Last updated: 2026-12-16
 
-## Progress summary (as of 2026-12-13)
+## Progress summary (as of 2026-12-16)
 
 Read this first; details are in the sections below.
 
@@ -47,19 +47,28 @@ Read this first; details are in the sections below.
     repository was transferred to https://github.com/pip-and-swap/pip-and-swap . GitHub
     forwards the old repository link. The old site address
     (mahimaverma06.github.io/pip-and-swap/) no longer forwards and shows "not found".
+15. **Copyright line changed (2026-12-16).** `LICENSE` now names "Pip & Swap" instead of the
+    user's GitHub handle.
 
 **Where things stand**
-- GitHub `main`, the live site and the artifact all match (last commit: fonts hosted
-  locally, then the progress summary).
-- The native port (item 12) is committed and pushed to `main` (2026-12-13).
-- Nothing is in progress.
+- Game: https://pip-and-swap.github.io/ . Code: https://github.com/pip-and-swap/pip-and-swap .
+  Local `main`, GitHub `main`, the live site and the artifact all match.
+- Nothing is in progress. No request from the user is unanswered.
+- The user's GitHub username no longer appears in the game address, the repository address,
+  the privacy page or `LICENSE`. It remains only as commit author in the git history, which
+  is deliberately not rewritten.
+- Not listed on Google yet: a new site with no links to it. `robots.txt` and `sitemap.xml`
+  are in place; the next step is Google Search Console (see Waiting on the user).
 
 **Waiting on the user**
 - Confirm that in-game-only coins are what was meant by "redeemable".
 - Install Xcode and Android Studio so the native apps can be built.
-- Optional choices offered and not yet taken: a contact email for the privacy policy, a real
-  or company name as copyright holder in `LICENSE`, removing this file from the public
-  repository.
+- To get listed on Google: register https://pip-and-swap.github.io/ in Google Search Console
+  (needs the user's Google login), choose "HTML tag" verification and give Claude the tag to
+  add to `web/index.html`; then request indexing there.
+- Optional choices offered and not yet taken: a contact email for the privacy policy,
+  removing this file from the public repository, buying a domain such as pipandswap.com
+  (looked unregistered on 2026-12-14).
 
 **Biggest open risks now that it is public**
 - Rules are Figgie's; "Pip & Swap" trademark unchecked; no legal review.
@@ -67,10 +76,13 @@ Read this first; details are in the sections below.
 - Never tried on a real phone.
 - Android and iOS have never been built. They now match the web app's features, but the
   Kotlin code is unchecked by any compiler and neither app has run on a device.
+- "Pip & Swap" in `LICENSE` is not a registered company; the user personally remains the
+  legal owner.
 
 **Checklist after any change to `web/`**
 1. `node web/engine.test.js`
-2. `./deploy-web.sh` (public site)
+2. `./deploy-web.sh` (public site; a new page also needs adding to the `cp` line in that
+   script and to `web/sitemap.xml`)
 3. Republish the changed files to the artifact
 4. Commit and `git push` (`main`)
 5. If the change affects what data is stored or sent, update `web/privacy.html` first
@@ -133,6 +145,7 @@ web/
                                            their OFL licence texts; served from the site itself
   privacy.html                             privacy policy; must be updated before any change
                                            to what data the game stores or sends
+  robots.txt, sitemap.xml                  for search engines; list the site's two pages
   engine.js                                rules, bots, Fruit Swap; port of the Kotlin engine,
                                            loads in the browser and under Node
   app.js                                   storage (localStorage + PBKDF2), screens, game loop
@@ -164,7 +177,7 @@ has been run.
 - iOS simulator build: `cd ios && xcodebuild -project PipAndSwap.xcodeproj -scheme PipAndSwap -sdk iphonesimulator -configuration Debug build`
 - iOS regenerate project: `cd ios && xcodegen generate`
 
-## Current state (verified 2026-12-13)
+## Current state (verified 2026-12-16)
 
 - **The web app works and is the only playable version.**
   - Public repository: https://github.com/pip-and-swap/pip-and-swap . Branch `main` is this
@@ -193,7 +206,8 @@ has been run.
 - This Mac has no Xcode (only Command Line Tools), no Android Studio, no Android SDK and
   no Java runtime, so no build or test can run here yet. `android/local.properties` does
   not exist.
-- Git: branch `main`, tags `v1.0.0`, `v1.1.0`, remote `origin` = the public repository.
+- Git: branch `main`, tags `v1.0.0`, `v1.1.0`, remote `origin` =
+  https://github.com/pip-and-swap/pip-and-swap.git (the public repository).
   Commits use GitHub's no-reply address (set in this repository's git config) so the user's
   personal email is not published. Everything in this repository is public: never commit
   secrets, keystores, personal details or anything the user would not want read by strangers.
@@ -272,7 +286,8 @@ has been run.
 - [ ] If coins should ever be redeemable for anything real (vouchers, goods, money): needs a
       server-side ledger and accounts, plus legal review (prize/gambling rules, children).
       Today coins live in the browser and can be edited by the player
-- [ ] Optional: own domain
+- [ ] Optional: own domain (for example pipandswap.com), connected to the GitHub Pages site
+- [ ] Google Search Console: verify the site and request indexing (needs the user's login)
 - [ ] Try it on real phones (iOS Safari, Android Chrome); not yet tested on a physical device
 - [ ] Privacy policy: legal review, and a contact email (today the only contact is the public
       GitHub issues page; the user's email was deliberately not published)
@@ -292,7 +307,7 @@ has been run.
 - [ ] Own app id / bundle id replacing `com.pipandswap.app` (in `android/app/build.gradle.kts`,
       `ios/project.yml` and Xcode)
 - [ ] Android upload keystore and release `signingConfig`
-- [ ] Privacy policy web page
+- [x] Privacy policy web page: https://pip-and-swap.github.io/privacy.html
 - [ ] Store listing: screenshots, description, age rating answers (families / kids rules
       apply because of Kids Zone; no ads or tracking there)
 - [ ] Trademark check for the name "Pip & Swap"; short legal consult before launch
@@ -413,3 +428,5 @@ has been run.
   forwarding pages at https://pip-and-swap.github.io/pip-and-swap/ and is harmless.
 - 2026-12-16: User asked for the copyright line in `LICENSE` to read "Pip & Swap" instead of
   their GitHub handle. Changed, committed, pushed.
+- 2026-12-16: User asked for the progress to be recorded. Refreshed the Progress summary
+  (item 15, current standing, Google listing steps, open choices) and Current state.
