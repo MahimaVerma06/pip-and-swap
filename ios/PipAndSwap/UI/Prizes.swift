@@ -14,7 +14,7 @@ struct Prize: Identifiable {
 
 let winCoins = 10
 let practiceCoins = 5
-let privacyURL = "https://mahimaverma06.github.io/pip-and-swap/privacy.html"
+let privacyURL = "https://pip-and-swap.github.io/privacy.html"
 
 let prizes: [Prize] = [
     Prize(id: "hat-party", kind: "hat", value: "party", name: "Party hat", price: 15),

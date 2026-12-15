@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pipandswap.app.engine.Suit
 
-const val PRIVACY_URL = "https://mahimaverma06.github.io/pip-and-swap/privacy.html"
+const val PRIVACY_URL = "https://pip-and-swap.github.io/privacy.html"
 
 /**
  * What the player has in use from the prize stall. These are Compose state, so every

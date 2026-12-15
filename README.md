@@ -52,7 +52,7 @@ the rest of the pot.
 ## Run it
 
 ### Web
-- **Play online:** https://mahimaverma06.github.io/pip-and-swap/
+- **Play online:** https://pip-and-swap.github.io/
 - Publish changes to that site: `./deploy-web.sh`
 - Winning a round earns play coins, spent at the in-game prize stall on hats for Pip and stall
   colours. Coins have no cash value and are saved in the player's browser.
@@ -89,7 +89,7 @@ If Xcode refuses to open the project file, run `brew install xcodegen && xcodege
 - [ ] Google Play developer account (one-time US$25) and Apple Developer Program (US$99/year)
 - [ ] Your own app id / bundle id (replace `com.pipandswap.app` in `android/app/build.gradle.kts` and in Xcode)
 - [ ] Android upload keystore for signing the release bundle
-- [x] A privacy policy web page: https://mahimaverma06.github.io/pip-and-swap/privacy.html
+- [x] A privacy policy web page: https://pip-and-swap.github.io/privacy.html
       (plain-language draft; have it reviewed before the store submissions)
 - [ ] Store listing: screenshots, description, age rating answers. Because the app has a kids area,
       both stores apply their families / kids rules: no ads or tracking in Kids Zone (there are none)

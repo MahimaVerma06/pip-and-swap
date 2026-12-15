@@ -1,15 +1,18 @@
 #!/bin/sh
 # Publish the web game to GitHub Pages.
 #
-# The public repository (pip-and-swap) keeps the full project on its `main` branch.
-# The live site is served from its `gh-pages` branch, which holds only the files the
-# browser needs. Each run replaces that branch with the current web/ folder.
-# Pushing `main` does not change the live site; run this script to do that.
+# The live site is https://pip-and-swap.github.io/ . It is served from the `main` branch of
+# the repository pip-and-swap/pip-and-swap.github.io, which holds only the files the browser
+# needs. Each run replaces that branch with the current web/ folder.
+#
+# The source code lives in a different repository (this one). Pushing it does not change
+# the live site; run this script to do that.
 #
 # Usage: ./deploy-web.sh
 set -eu
 
-REPO_NAME="pip-and-swap"
+ORG="pip-and-swap"
+SITE_REPO="pip-and-swap.github.io"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 LOGIN="$(gh api user --jq .login)"
@@ -19,29 +22,29 @@ EMAIL="${USER_ID}+${LOGIN}@users.noreply.github.com"
 
 node "$HERE/web/engine.test.js"
 
-if ! gh repo view "$LOGIN/$REPO_NAME" >/dev/null 2>&1; then
-  gh repo create "$REPO_NAME" --public \
+if ! gh repo view "$ORG/$SITE_REPO" >/dev/null 2>&1; then
+  gh repo create "$ORG/$SITE_REPO" --public \
     --description "Pip & Swap: a fast, friendly trading card game you play in the browser."
 fi
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-cp "$HERE/web/index.html" "$HERE/web/privacy.html" "$HERE/web/styles.css" "$HERE/web/engine.js" "$HERE/web/app.js" "$WORK/"
+cp "$HERE/web/index.html" "$HERE/web/privacy.html" "$HERE/web/styles.css" "$HERE/web/engine.js" \
+  "$HERE/web/app.js" "$HERE/web/robots.txt" "$HERE/web/sitemap.xml" "$WORK/"
 cp -R "$HERE/web/fonts" "$WORK/fonts"
 touch "$WORK/.nojekyll"
 
 cd "$WORK"
-git init -q -b gh-pages
+git init -q -b main
 git add -A
 git -c user.name="$LOGIN" -c user.email="$EMAIL" commit -q -m "Publish Pip & Swap web game"
-git push -q --force "https://github.com/$LOGIN/$REPO_NAME.git" gh-pages
+git push -q --force "https://github.com/$ORG/$SITE_REPO.git" main
 
-# Serve the site from gh-pages: turn Pages on the first time, otherwise point it there.
-if gh api "repos/$LOGIN/$REPO_NAME/pages" >/dev/null 2>&1; then
-  gh api -X PUT "repos/$LOGIN/$REPO_NAME/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
-else
-  gh api -X POST "repos/$LOGIN/$REPO_NAME/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null
+# Serve the site from main. GitHub turns Pages on by itself for a repository with this
+# name; ask for it only if it is somehow off.
+if ! gh api "repos/$ORG/$SITE_REPO/pages" >/dev/null 2>&1; then
+  gh api -X POST "repos/$ORG/$SITE_REPO/pages" -f "source[branch]=main" -f "source[path]=/" >/dev/null 2>&1 || true
 fi
 
 echo "Deployed. Live in a minute or two at:"
-echo "https://$(echo "$LOGIN" | tr '[:upper:]' '[:lower:]').github.io/$REPO_NAME/"
+echo "https://$SITE_REPO/"

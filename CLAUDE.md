@@ -7,7 +7,7 @@ progress, and what is next. Claude reads it at the start of every session.
 decision is made. Move items between the sections below, add a dated line to the Session
 log, and keep "Current state" true. Never leave it stale at the end of a session.
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 ## Progress summary (as of 2026-12-13)
 
@@ -25,8 +25,8 @@ Read this first; details are in the sections below.
 5. **Version 1.0 kept.** Git started; tag `v1.0.0` is the first version the user approved.
 6. **Coins added (v1.1.0).** Winning pays play coins, redeemable in the game's prize stall
    for hats for Pip and stall colours.
-7. **Game made public.** Live for anyone at https://mahimaverma06.github.io/pip-and-swap/
-   (GitHub Pages, served from the `gh-pages` branch, updated by `./deploy-web.sh`). A private
+7. **Game made public.** Live for anyone at https://pip-and-swap.github.io/ (GitHub Pages,
+   moved there 2026-12-16, see item 13; updated by `./deploy-web.sh`). A private
    copy is also a Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
 8. **Privacy policy added.** `web/privacy.html`, written from what the code does, linked from
    welcome, sign in, sign up and profile.
@@ -39,6 +39,10 @@ Read this first; details are in the sections below.
 12. **Coins, prize stall and practice round ported to Android and iOS.** Both native apps now
     have the stall-trader wording, the seven-step practice round, play coins, the prize stall
     (hats for Pip, stall colours) and a privacy policy link. Still never built.
+13. **Site moved to its own address (2026-12-16).** The user did not want their GitHub
+    username in the address, so they created the free GitHub organization `pip-and-swap` and
+    the game is now at https://pip-and-swap.github.io/ . The old address forwards there.
+    `robots.txt` and `sitemap.xml` added for search engines.
 
 **Where things stand**
 - GitHub `main`, the live site and the artifact all match (last commit: fonts hosted
@@ -133,7 +137,8 @@ web/
 ios/project.yml                            XcodeGen fallback if the .xcodeproj will not open
 
 LICENSE                                    MIT for code; name, characters, icons, stories reserved
-deploy-web.sh                              publishes web/ to the gh-pages branch (the live site)
+deploy-web.sh                              publishes web/ to pip-and-swap/pip-and-swap.github.io
+                                           (the live site)
 .vscode/tasks.json                         build / test / install tasks for both platforms
 store-icon-512.png                         store listing icon
 ```
@@ -160,9 +165,14 @@ has been run.
 - **The web app works and is the only playable version.**
   - Public repository: https://github.com/MahimaVerma06/pip-and-swap . Branch `main` is this
     whole project (pushed 2026-12-13 at the user's request, including this file). Branch
-    `gh-pages` holds only the site files and is written by `./deploy-web.sh`.
-  - Public site: https://mahimaverma06.github.io/pip-and-swap/ served by GitHub Pages from
-    `gh-pages`. `git push` does not update the site; run `./deploy-web.sh` after any change
+    `gh-pages` now holds only pages that forward the old address
+    (https://mahimaverma06.github.io/pip-and-swap/) to the new one; nothing writes to it.
+  - Public site: https://pip-and-swap.github.io/ served by GitHub Pages from branch `main`
+    of the repository `pip-and-swap/pip-and-swap.github.io` (organization `pip-and-swap`,
+    owned by the user's account). That repository holds only the site files and is written
+    by `./deploy-web.sh`. The browser keeps saves per address, so anything saved under the
+    old address (accounts, coins) did not move.
+    `git push` does not update the site; run `./deploy-web.sh` after any change
     to `web/`.
   - Private Claude artifact: https://claude.ai/artifact/XS5bDa6mPBVwKByb2MuWxG
     (slug `f672952c-05ff-4d9f-9247-23537ab22b19`; republish the changed `web/` files, fonts
@@ -226,7 +236,7 @@ has been run.
       Wallet is per account, or per browser for guests. `PRIZES` and `store.redeem` in `web/app.js`
 - [x] Web: public launch on GitHub Pages (2026-12-13), verified loading in Chrome over https
 - [x] Web: privacy policy page `web/privacy.html` (2026-12-13), linked from welcome, sign in,
-      sign up and profile; live at https://mahimaverma06.github.io/pip-and-swap/privacy.html
+      sign up and profile; live at https://pip-and-swap.github.io/privacy.html
 - [x] `LICENSE` added and pushed (2026-12-13): MIT for code, brand reserved
 - [x] Web: fonts hosted on the site itself (2026-12-13); no request leaves for Google Fonts
 - [x] Web: guided practice round (`TUT` and `startTutorial` in `web/app.js`). Scripted hands
@@ -382,3 +392,10 @@ has been run.
   storage, engine and app shell edited on both. Swift type-checks apart from iPhone-only
   keyboard lines; Swift engine runs the practice script to +83. Kotlin unchecked. Web engine
   test still passes. Committed and pushed to `main` after the user approved.
+- 2026-12-16: User asked why their GitHub id was in the game's address and wanted a clean one.
+  They chose the free route and created the organization `pip-and-swap`. Site published to
+  `pip-and-swap/pip-and-swap.github.io`, old address replaced by forwarding pages,
+  `deploy-web.sh` repointed, privacy link updated in Android, iOS and README, `web/robots.txt`
+  and `web/sitemap.xml` added. Source code stays at `MahimaVerma06/pip-and-swap`. Not yet
+  submitted to Google Search Console (needs the user's Google login). Buying a domain such
+  as pipandswap.com was offered and not taken.
